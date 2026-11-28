@@ -9,30 +9,30 @@ export const THEME_ATTRIBUTE = "data-udemy-dark-mode";
 // color on dark surfaces (captions, the footer, filled buttons).
 export const DARK_THEME_CSS = `
 :root {
-  color-scheme: dark;
-  --applied-text-default: #e6e6ec;
-  --applied-text-subdued: #a3a3b2;
-  --applied-text-info: #e6e6ec;
-  --applied-text-link: #c4b5fd;
-  --applied-text-link-decoration: #a78bfa;
-  --applied-icon-neutral: #e6e6ec;
-  --applied-icon-subdued: #a3a3b2;
-  --applied-icon-info: #c4b5fd;
-  --applied-border-default: #3a3a46;
-  --applied-border-subdued: #2c2c36;
-  --applied-border-input: #3a3a46;
-  --applied-border-info: #3a3a46;
-  --applied-border-dark: #8a8a99;
-  --applied-background-default: #1c1d1f;
-  --applied-background-pale: #232429;
-  --applied-background-midtone: #2c2d33;
-  --applied-background-accent: #2e2640;
-  --applied-background-info: #232429;
+  color-scheme: dark !important;
+  --applied-text-default: #e6e6ec !important;
+  --applied-text-subdued: #a3a3b2 !important;
+  --applied-text-info: #e6e6ec !important;
+  --applied-text-link: #c4b5fd !important;
+  --applied-text-link-decoration: #a78bfa !important;
+  --applied-icon-neutral: #e6e6ec !important;
+  --applied-icon-subdued: #a3a3b2 !important;
+  --applied-icon-info: #c4b5fd !important;
+  --applied-border-default: #3a3a46 !important;
+  --applied-border-subdued: #2c2c36 !important;
+  --applied-border-input: #3a3a46 !important;
+  --applied-border-info: #3a3a46 !important;
+  --applied-border-dark: #8a8a99 !important;
+  --applied-background-default: #1c1d1f !important;
+  --applied-background-pale: #232429 !important;
+  --applied-background-midtone: #2c2d33 !important;
+  --applied-background-accent: #2e2640 !important;
+  --applied-background-info: #232429 !important;
 }
 html,
 body {
-  background-color: #1c1d1f;
-  color: #e6e6ec;
+  background-color: #1c1d1f !important;
+  color: #e6e6ec !important;
 }
 [class*="app--sidebar-column"],
 [class*="sidebar--content"],
@@ -58,6 +58,16 @@ body {
 [class*="ribbon-module--ribbon"] {
   background-color: #3b3270 !important;
   color: #ffffff !important;
+}
+[class*="curriculum-item-link--metadata"],
+[class*="curriculum-item-link--metadata"] * {
+  color: #a3a3b2 !important;
+}
+[class*="star-rating-module--rating-number"] {
+  color: #f4bf6a !important;
+}
+.ud-btn-link:not(.ud-link-neutral) {
+  color: #c4b5fd !important;
 }
 .ud-text-input-container,
 .ud-btn-secondary {
