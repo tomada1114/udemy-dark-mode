@@ -1,8 +1,8 @@
-# my-extension
+# udemy-dark-mode
 
-[![CI](https://github.com/tomada1114/chrome-extension-template/actions/workflows/ci.yml/badge.svg)](https://github.com/tomada1114/chrome-extension-template/actions/workflows/ci.yml)
+[![CI](https://github.com/tomada1114/udemy-dark-mode/actions/workflows/ci.yml/badge.svg)](https://github.com/tomada1114/udemy-dark-mode/actions/workflows/ci.yml)
 
-A short description.
+A Chrome extension that gives the Udemy lecture page a dark theme.
 
 ## What this is
 
@@ -129,4 +129,4 @@ change is held to.
 
 ## License
 
-[MIT](LICENSE) © Your Name
+[MIT](LICENSE) © tomada

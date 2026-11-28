@@ -102,21 +102,7 @@ const PLACEHOLDERS = [
 const EXPECTED_INVENTORY = [
   ".agents/skills/designing-ui/SKILL.md: DESIGN DIRECTION: UNSETTLED",
   ".claude/skills/designing-ui/SKILL.md: DESIGN DIRECTION: UNSETTLED",
-  ".github/ISSUE_TEMPLATE/config.yml: tomada1114/chrome-extension-template",
-  "AGENTS.md: PRODUCT: UNDESCRIBED",
-  "LICENSE: Your Name",
-  "README.md: A short description.",
-  "README.md: Your Name",
-  "README.md: my-extension",
-  "README.md: tomada1114/chrome-extension-template",
-  "SECURITY.md: tomada1114/chrome-extension-template",
-  "package.json: A short description.",
-  "package.json: my-extension",
   "src/assets/globals.css: DESIGN DIRECTION: UNSETTLED",
-  "src/locales/en.json: A Manifest V3 extension skeleton.",
-  "src/locales/en.json: Chrome Extension Template",
-  "src/locales/ja.json: Chrome 拡張機能テンプレート",
-  "src/locales/ja.json: Manifest V3 拡張機能のひな形です。",
 ];
 
 /**

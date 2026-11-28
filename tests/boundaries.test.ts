@@ -143,7 +143,7 @@ const message = "imported from ../background/index by hand";
 const SCAN_ANCHORS = [
   "src/background/index.ts",
   "src/components/hooks/use-stored-value.ts",
-  "src/content/marker.ts",
+  "src/content/dark-theme.ts",
   "src/core/counter.ts",
   "src/entrypoints/background.ts",
   "src/entrypoints/popup/main.tsx",

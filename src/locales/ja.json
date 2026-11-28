@@ -1,6 +1,6 @@
 {
-  "extName": "Chrome 拡張機能テンプレート",
-  "extDescription": "Manifest V3 拡張機能のひな形です。",
+  "extName": "Udemy ダークモード",
+  "extDescription": "Udemy のレクチャー画面をダークモードで表示します。",
   "popup": {
     "heading": "クリック数",
     "increment": "クリックを数える",
@@ -10,8 +10,5 @@
   "options": {
     "heading": "設定",
     "showBadge": "ツールバーのアイコンに回数を表示する"
-  },
-  "content": {
-    "marker": "Chrome 拡張機能テンプレートがこのページで動作しています"
   }
 }

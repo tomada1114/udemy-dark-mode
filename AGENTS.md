@@ -36,19 +36,16 @@ runtime; pnpm 11 is the package manager, used through Corepack.
 
 ## Product
 
-PRODUCT: UNDESCRIBED
-
-This template leaves its product open. In a new extension, fill these TODOs after the
-rename, then remove the marker and its row in `tests/placeholders.test.ts`. The marker
-stays in the template itself, like the design-direction marker below.
-
-- **What it is, and who it is for** — TODO: one paragraph describing the extension and
-  its intended users.
-- **The single purpose** — TODO: the one sentence the Chrome Web Store's single-purpose
-  policy will be judged against. Every permission must serve it.
-- **The core actions** — TODO: the one or two things a user does most.
-- **Non-goals** — TODO: what the extension deliberately does not do. Moving a non-goal
-  into scope is a human's decision.
+- **What it is, and who it is for** — A personal-use extension that renders Udemy's
+  course player (the lecture page under `/course/*/learn/`) in a dark theme, for a
+  learner who studies there for long stretches and finds the white sidebar, tabs and
+  overview glaring. It is loaded unpacked from a local build; no store release is
+  planned.
+- **The single purpose** — Show Udemy's lecture page in a dark color theme.
+- **The core actions** — Open a lecture; the page is dark with nothing to click.
+- **Non-goals** — Theming any Udemy page other than the lecture page; theming any other
+  site; changing Udemy's layout, content or behavior; a per-site or per-color settings
+  UI.
 
 ## Before the first screen
 

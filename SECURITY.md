@@ -5,7 +5,7 @@
 Never report a vulnerability in a public issue, a pull request, or a discussion. Open a
 private advisory instead:
 
-https://github.com/tomada1114/chrome-extension-template/security/advisories/new
+https://github.com/tomada1114/udemy-dark-mode/security/advisories/new
 
 That form is GitHub's private vulnerability reporting: only you and the repository's
 maintainers can read the report. GitHub documents the flow in

@@ -1,6 +1,6 @@
 {
-  "extName": "Chrome Extension Template",
-  "extDescription": "A Manifest V3 extension skeleton.",
+  "extName": "Udemy Dark Mode",
+  "extDescription": "Gives the Udemy lecture page a dark theme.",
   "popup": {
     "heading": "Clicks",
     "increment": "Count a click",
@@ -10,8 +10,5 @@
   "options": {
     "heading": "Settings",
     "showBadge": "Show the count on the toolbar icon"
-  },
-  "content": {
-    "marker": "Chrome Extension Template is running on this page"
   }
 }

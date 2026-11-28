@@ -21,7 +21,7 @@ const EXPECTED_CONSENT = {
   optional_permissions: undefined,
   host_permissions: undefined,
   optional_host_permissions: undefined,
-  contentScriptMatches: [["https://example.com/*"]],
+  contentScriptMatches: [["https://www.udemy.com/course/*/learn/*"]],
   externally_connectable: undefined,
   web_accessible_resources: undefined,
 };
