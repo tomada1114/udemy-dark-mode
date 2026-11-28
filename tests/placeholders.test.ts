@@ -41,23 +41,20 @@ import { readText, repoRoot, walk } from "./repo-tree";
  * The next four are what a user sees, which the package name and the slug do
  * not cover: an extension that renamed everything machine-facing still
  * installs as this template. Two are the extension's display name, one per
- * catalog language — `extName`, which the manifest, the toolbar tooltip, both
- * screens' titles and the store listing all read — and two are `extDescription`,
+ * catalog language — `extName`, which the manifest, the toolbar tooltip and the
+ * store listing all read — and two are `extDescription`,
  * the manifest description the extensions page and the store show. Coverage is
  * per known value, not per key: a catalog added later contributes no row until
  * its own value is added here. The Japanese values are needles AGENTS.md's
  * Conventions allows a test to quote verbatim: deriving them from
  * `src/locales/ja.json` at runtime would make their rows self-fulfilling.
- * The display name also occurs inside each catalog's `content.marker` string,
- * which a rename rewrites in the same file anyway.
  *
  * The last two entries are decisions the template leaves open on purpose:
- * the design direction and the product. `designing-ui` ships an empty lock
- * carrying this marker, so a project that renamed everything still reports
- * that its screens are being built against a direction nobody chose. AGENTS.md's Product
- * section carries the product marker until the new extension describes its
- * purpose, single purpose, core actions and non-goals, immediately after
- * renaming.
+ * the design direction and the product. In the template, a blank design lock
+ * carries the first and AGENTS.md's Product section the second. This
+ * extension has no screen and has described its product, so neither marker
+ * stands anywhere here; both stay listed so one copied back in from the
+ * template fails this suite.
  */
 const PLACEHOLDERS = [
   "my-extension",
@@ -93,15 +90,9 @@ const PLACEHOLDERS = [
  * resolve *while this repository is the template*, and a fork replaces them
  * like any other row.
  *
- * The product and design-direction rows sit outside that count: AGENTS.md
- * carries the product marker; both copies of `designing-ui` carry the
- * design marker until a new extension settles its
- * direction, which `starting-an-app` sequences after the rename.
+ * This extension has replaced every one of them, so the inventory is empty.
  */
-const EXPECTED_INVENTORY = [
-  ".agents/skills/designing-ui/SKILL.md: DESIGN DIRECTION: UNSETTLED",
-  ".claude/skills/designing-ui/SKILL.md: DESIGN DIRECTION: UNSETTLED",
-];
+const EXPECTED_INVENTORY: readonly string[] = [];
 
 /**
  * This file, which necessarily spells out every placeholder it looks for.

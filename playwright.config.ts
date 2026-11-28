@@ -7,8 +7,8 @@ import { defineConfig } from "@playwright/test";
 // `e2e/fixtures.ts` launches the `chromium` channel rather than `chrome`.
 export default defineConfig({
   testDir: "e2e",
-  // One persistent browser context per test, each with its own profile: a
-  // service worker or storage write from one test can never leak into another.
+  // One persistent browser context per test, each with its own profile: state
+  // one test leaves in the browser can never leak into another.
   fullyParallel: true,
   forbidOnly: true,
   retries: process.env["CI"] === undefined ? 0 : 1,

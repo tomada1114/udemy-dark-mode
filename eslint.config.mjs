@@ -2,7 +2,6 @@ import js from "@eslint/js";
 import vitest from "@vitest/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 import eslintConfigPrettier from "eslint-config-prettier";
-import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 /**
@@ -41,24 +40,24 @@ const INTERNAL_IS_PRIVATE =
  * Markup built from strings, banned across `src/`.
  *
  * @remarks
- * A content script writes into a page the extension does not control, and a
- * popup renders text that came from storage, a message or a catalog. Every
- * one of these turns that text into markup — script included — and Chrome
- * Web Store review rejects an extension that does it with remote input. Build
- * nodes with `textContent` and `createElement`, or let React render them.
+ * A content script writes into a page the extension does not control. Every
+ * one of these turns text into markup — script included — and Chrome Web
+ * Store review rejects an extension that does it with remote input. Build
+ * nodes with `textContent` and `createElement`. The JSX selector stays so a
+ * screen added later starts under the same ban.
  */
 const NO_HTML_STRINGS = [
   {
     selector:
       "AssignmentExpression > MemberExpression.left[property.name=/^(innerHTML|outerHTML)$/]",
     message:
-      "Assigning innerHTML/outerHTML parses a string as markup. Build the nodes with createElement and textContent, or render them with React.",
+      "Assigning innerHTML/outerHTML parses a string as markup. Build the nodes with createElement and textContent.",
   },
   {
     selector:
       "CallExpression[callee.property.name=/^(insertAdjacentHTML|write|writeln)$/]",
     message:
-      "insertAdjacentHTML and document.write parse a string as markup. Build the nodes with createElement and textContent, or render them with React.",
+      "insertAdjacentHTML and document.write parse a string as markup. Build the nodes with createElement and textContent.",
   },
   {
     selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
@@ -72,8 +71,8 @@ const NO_HTML_STRINGS = [
  *
  * @remarks
  * A zone is reachable two ways. Relatively, leaving your own zone costs at
- * least one `../`, and the same module is `../platform/storage` from one file
- * and `../../platform/storage` from another. The globstar after the `../`
+ * least one `../`, and the same module is `../content/dark-theme` from one
+ * file and `../../content/dark-theme` from another. The globstar after the `../`
  * absorbs the rest whatever the importer's depth, so one pattern covers every
  * caller; the bare form is listed alongside the recursive one because a
  * directory import (`../background`) has no trailing segment for a trailing
@@ -89,9 +88,9 @@ const NO_HTML_STRINGS = [
  * different string from a leading `../`. A bare specifier still cannot start
  * with `./..`, so the twin is exactly as safe as the pattern it doubles.
  *
- * The other way is the `@/*` → `./src/*` alias, which shadcn/ui writes into
- * every component it copies in. It is already absolute from `src/`, so
- * `@/platform/**` names the zone from any depth, and it is safe to match
+ * The other way is the `@/*` → `./src/*` alias, which WXT resolves on its
+ * own. It is already absolute from `src/`, so
+ * `@/content/**` names the zone from any depth, and it is safe to match
  * unanchored because no bare package name can start with `@/`. A zone left
  * without its `@/` twin would be a boundary the alias walks straight through,
  * which is why {@link zonePatterns} generates every entry with both.
@@ -120,12 +119,18 @@ const ZONE =
     )
   );
 
-/** React and the UI libraries `src/components/` is built from. */
+/**
+ * React and the UI libraries an extension screen would be built from.
+ *
+ * @remarks
+ * None is installed; the list keeps the content script from growing a
+ * dependency on one, the same edge `tests/boundaries.test.ts` asserts.
+ */
 const UI_LIBRARIES = ["react", "react/**", "react-dom", "react-dom/**", "@radix-ui/**"];
 
-/** Why the service worker and the content script never reach a screen. */
+/** Why the content script never reaches a screen. */
 const NO_SCREEN_IN_A_WORKER =
-  "src/background/ and src/content/ run in a service worker and in someone else's page. Neither renders an extension screen, so neither names src/components/ or React — a content script that needs its own UI mounts it from src/content/ through WXT's content-script UI helpers.";
+  "src/content/ runs in someone else's page and renders no extension screen, so it names no UI zone and no React — a content script that needs its own UI mounts it from src/content/ through WXT's content-script UI helpers.";
 
 export default defineConfig([
   // Only generated trees are ignored; everything hand-written is linted,
@@ -205,11 +210,6 @@ export default defineConfig([
     },
   },
   {
-    ...reactHooks.configs.flat["recommended-latest"],
-    name: "src/react-hooks",
-    files: ["src/**/*.ts", "src/**/*.tsx"],
-  },
-  {
     name: "src/shared-syntax",
     files: ["src/**/*.ts", "src/**/*.tsx"],
     rules: {
@@ -281,10 +281,10 @@ export default defineConfig([
   },
   // --- zone boundaries -------------------------------------------------------
   //
-  // AGENTS.md states one import order — `entrypoints` on top; `background` and
-  // `content` → `platform` → `core`; `components` → `core` beside them — and the
-  // blocks below are that order, written per zone as what each one may not
-  // name. `tests/boundaries.test.ts` asserts the same shape from the module
+  // AGENTS.md states one import order — `entrypoints` on top, `content` below
+  // it — and the blocks below are that order, written per zone as what each one
+  // may not name. The `background` and `components` zones do not exist; they
+  // stay forbidden so one added later starts outside the content script's reach. `tests/boundaries.test.ts` asserts the same shape from the module
   // graph, so deleting a block here still fails the suite.
   //
   // `no-restricted-imports` options replace rather than merge across config
@@ -306,7 +306,7 @@ export default defineConfig([
             {
               group: [...ZONE.entrypoints, ...ZONE.background],
               message:
-                "src/content/ runs inside a web page. It reaches the service worker by message through src/platform/messaging.ts, never by import — an import would bundle the worker's code, and its storage writes, into every page the script matches.",
+                "src/content/ runs inside a web page. It reaches another extension context by message, never by import — an import would bundle that context's code into every page the script matches.",
             },
           ],
         },
@@ -314,9 +314,10 @@ export default defineConfig([
     },
   },
   {
-    // A screen is a separate page from the service worker and the content
-    // script. It sends them a message; importing their zone would bundle a
-    // second, disconnected copy of their code into the screen.
+    // An extension page under src/entrypoints/<name>/ is a separate program
+    // from the content script. None exists today; one added later sends a
+    // message, because importing another context's zone bundles a second,
+    // disconnected copy of its code into the page.
     name: "boundaries/screens-message-the-worker",
     files: ["src/entrypoints/*/**/*.ts", "src/entrypoints/*/**/*.tsx"],
     rules: {
@@ -327,7 +328,7 @@ export default defineConfig([
             {
               group: [...ZONE.background, ...ZONE.content],
               message:
-                "A popup or options page reaches the service worker by message through src/platform/messaging.ts. Importing src/background/ or src/content/ bundles a copy of that code into the page, where it runs disconnected from the real worker.",
+                "An extension page reaches another context by message. Importing src/background/ or src/content/ bundles a copy of that code into the page, where it runs disconnected from the real context.",
             },
           ],
         },

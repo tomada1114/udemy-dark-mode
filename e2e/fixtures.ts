@@ -1,12 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import {
-  type BrowserContext,
-  chromium,
-  test as base,
-  type Worker,
-} from "@playwright/test";
+import { type BrowserContext, chromium, test as base } from "@playwright/test";
 
 import { assertFreshBuild } from "../scripts/lib/build-freshness.mjs";
 
@@ -15,8 +10,6 @@ const extensionPath = path.join(repoRoot, ".output", "chrome-mv3");
 
 interface ExtensionFixtures {
   context: BrowserContext;
-  serviceWorker: Worker;
-  extensionId: string;
 }
 
 export const test = base.extend<ExtensionFixtures>({
@@ -37,14 +30,6 @@ export const test = base.extend<ExtensionFixtures>({
     });
     await use(context);
     await context.close();
-  },
-  serviceWorker: async ({ context }, use) => {
-    const [existing] = context.serviceWorkers();
-    await use(existing ?? (await context.waitForEvent("serviceworker")));
-  },
-  extensionId: async ({ serviceWorker }, use) => {
-    const id = new URL(serviceWorker.url()).host;
-    await use(id);
   },
 });
 

@@ -82,13 +82,14 @@ export default defineConfig({
     // everywhere — not only under CI, which is the default — means the author
     // finds it before the commit rather than the pipeline finding it after.
     allowOnly: false,
-    // Four projects, split by what a test actually touches rather than by
-    // where it lives: a new `.test.ts` file is unit by default, a `.test.tsx`
-    // file needs a DOM and joins `component` instead, the explicit automation
-    // list receives the long budget only after its I/O needs are known, and
-    // `manifest` is the one suite that cannot run without a build to read. A
-    // hung unit or component test (no I/O, so it can only be looping or
-    // awaiting forever) is a bug that should be visible in seconds.
+    // Three projects, split by what a test actually touches rather than by
+    // where it lives: a new `.test.ts` file is unit by default (a file that
+    // drives DOM code opts into jsdom with a `@vitest-environment jsdom`
+    // docblock), the explicit automation list receives the long budget only
+    // after its I/O needs are known, and `manifest` is the one suite that
+    // cannot run without a build to read. A hung unit test (no I/O, so it can
+    // only be looping or awaiting forever) is a bug that should be visible in
+    // seconds.
     // `coverage` below is unaffected by this split — Vitest collects and
     // thresholds coverage once for the whole run, never per project.
     //
@@ -103,25 +104,6 @@ export default defineConfig({
           include: ["tests/**/*.test.ts"],
           exclude: [...automationTests, ...manifestTests, fixtures],
           setupFiles: ["./tests/browser-setup.ts"],
-          testTimeout: 5_000,
-          hookTimeout: 5_000,
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: "component",
-          // A React component needs `document`/`window` to render, so this
-          // project alone runs under jsdom; `tests/**/*.test.ts` stays on the
-          // faster `node` environment inherited from the top level. A
-          // `.test.ts` file that drives DOM code without React — the content
-          // script's — opts in with a `@vitest-environment jsdom` docblock.
-          environment: "jsdom",
-          include: ["tests/**/*.test.tsx"],
-          exclude: [fixtures],
-          setupFiles: ["./tests/browser-setup.ts", "./tests/dom-setup.ts"],
-          // No I/O here either: rendering a component and querying the
-          // result is the same budget as a unit test.
           testTimeout: 5_000,
           hookTimeout: 5_000,
         },

@@ -72,8 +72,8 @@ function modulesUnder(directory: string): string[] {
  * resolved against the importer's directory. An `@/…` one goes through the
  * alias `tsconfig.json` maps to `./src/*`, so it is resolved against `src/`
  * whatever the importer's depth — without this branch every zone assertion
- * below would silently stop seeing an aliased import, which is the shape
- * shadcn/ui writes and the reason the alias exists at all.
+ * below would silently stop seeing an aliased import, which WXT resolves at
+ * build time whether or not anything here uses it.
  */
 function resolveWithin(module: string, specifier: string): string | undefined {
   if (specifier.startsWith("@/")) {
@@ -212,9 +212,8 @@ describe("the import scanner the zone assertions run on", () => {
  * Every zone under `src/`, and the zones a module in it may not import.
  *
  * @remarks
- * AGENTS.md's import order written as a table: `entrypoints` on top,
- * `background` and `content` → `platform` → `core`, and `components` → `core`
- * beside them. A zone added to `src/` has to be given a row here before this
+ * AGENTS.md's import order written as a table: `entrypoints` on top, and
+ * `content` below it. A zone added to `src/` has to be given a row here before this
  * suite passes, which is the review the table exists to force.
  * `eslint.config.mjs` states the same edges as `no-restricted-imports` groups;
  * the two layers are checked independently, so a rule deleted there still
@@ -278,7 +277,7 @@ function packageOffenders(
   );
 }
 
-describe("src/ imports run one way: entrypoints on top, then background and content → platform → core, components → core", () => {
+describe("src/ imports run one way: entrypoints on top, content below", () => {
   it("reaches every zone that holds modules", () => {
     const unscanned = MODULE_ZONES.filter(
       (zone) => !sourceModules.some((module) => inZone(module.file, zone)),

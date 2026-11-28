@@ -6,18 +6,15 @@
     // resolves them, not the way Node does.
     "module": "ESNext",
     "moduleResolution": "bundler",
-    // shadcn/ui components are copied into this repository carrying
-    // `@/components/...` imports, so the alias is what lets that generated
-    // code compile unedited. WXT resolves `@` to `src/` at build time on its
-    // own; `vitest.config.ts` gets it from the WxtVitest plugin and
-    // `eslint.config.mjs` matches specifier text, so it carries an `@/` twin
-    // of every zone pattern. `#i18n` is the typed catalog module
+    // WXT resolves `@` to `src/` at build time on its own, so `paths` states
+    // the same alias for the type checker; `vitest.config.ts` gets it from the
+    // WxtVitest plugin and `eslint.config.mjs` matches specifier text, so it
+    // carries an `@/` twin of every zone pattern. `#i18n` is the typed catalog module
     // `@wxt-dev/i18n` generates into `.wxt/` during `wxt prepare`.
     // `baseUrl` is deliberately unset — TypeScript 5+ resolves `paths` against
     // this file's own directory — because setting it would also make every
     // bare specifier resolvable as a path from the project root.
     "paths": { "@/*": ["./src/*"], "#i18n": ["./.wxt/i18n/index.ts"] },
-    "jsx": "react-jsx",
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,

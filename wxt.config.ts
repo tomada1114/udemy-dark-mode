@@ -1,4 +1,3 @@
-import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "wxt";
 
 // The manifest is generated from this file, `package.json` and the entrypoint
@@ -12,7 +11,7 @@ export default defineConfig({
   // `define*` helper without naming it, which hides exactly the edges
   // `tests/boundaries.test.ts` and the ESLint zones exist to see.
   imports: false,
-  modules: ["@wxt-dev/module-react", "@wxt-dev/i18n/module"],
+  modules: ["@wxt-dev/i18n/module"],
   // Chrome and Edge run the same Chromium build; listing both narrows
   // `import.meta.env.BROWSER` to the two values this extension ships for.
   targetBrowsers: ["chrome", "edge"],
@@ -21,9 +20,6 @@ export default defineConfig({
     description: "__MSG_extDescription__",
     default_locale: "en",
   },
-  vite: () => ({
-    plugins: [tailwindcss()],
-  }),
   webExt: {
     // `pnpm dev` launches a browser of its own with a throwaway profile; the
     // developer's own windows and profile are never touched.
