@@ -69,6 +69,33 @@ body {
 .ud-btn-link:not(.ud-link-neutral) {
   color: #c4b5fd !important;
 }
+a:not(.ud-btn),
+[class*="show-more-module--show-more"],
+[class*="rate-percent"] {
+  color: #c4b5fd !important;
+}
+a.white-link,
+[class*="individual-review"] p,
+[class*="individual-review"] .ud-btn-label,
+[class*="num-upvotes--num-upvotes"],
+[class*="question-list-question--num-answers"] {
+  color: #e6e6ec !important;
+}
+[class*="rate-gauge--bg"] {
+  background-color: #3a3a46 !important;
+}
+[class*="rate-gauge--fill"] {
+  background-color: #a3a3b2 !important;
+}
+.ud-text-input,
+.ud-select {
+  background-color: #26272c !important;
+  border-color: #3a3a46 !important;
+  color: #e6e6ec !important;
+}
+[class*="modal-module--dialog-container"] {
+  background-color: rgb(0 0 0 / 60%) !important;
+}
 .ud-text-input-container,
 .ud-btn-secondary {
   background-color: #26272c !important;
