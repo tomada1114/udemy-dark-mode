@@ -19,7 +19,9 @@ The dimensions and store-specific requirements live in
 extension icons in `public/icon/`; replacing an upload does not replace an installed
 icon.
 
-`placeholder-icon.svg` is the template's source artwork for the five packaged PNG icons.
-Its crossed, dashed-frame mark means "replace me"; it is not ready for a store
-submission. Replace every PNG in `public/icon/` with the real extension's artwork before
-release, following `starting-an-app`.
+`icon.svg` is the source artwork for the five packaged PNG icons in `public/icon/`.
+Regenerate them after editing it:
+
+```sh
+for s in 16 32 48 96 128; do rsvg-convert -w $s -h $s store-assets/icon.svg -o public/icon/$s.png; done
+```
