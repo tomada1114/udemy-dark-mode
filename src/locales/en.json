@@ -1,14 +1,4 @@
 {
   "extName": "Udemy Dark Mode",
-  "extDescription": "Gives the Udemy lecture page a dark theme.",
-  "popup": {
-    "heading": "Clicks",
-    "increment": "Count a click",
-    "openOptions": "Settings",
-    "incrementError": "Could not count the click. Try again."
-  },
-  "options": {
-    "heading": "Settings",
-    "showBadge": "Show the count on the toolbar icon"
-  }
+  "extDescription": "Gives the Udemy lecture page a dark theme."
 }

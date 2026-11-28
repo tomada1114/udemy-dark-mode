@@ -52,10 +52,9 @@ import { readText, repoRoot, walk } from "./repo-tree";
  * which a rename rewrites in the same file anyway.
  *
  * The last two entries are decisions the template leaves open on purpose:
- * the design direction and the product. `src/assets/globals.css` ships stock
- * shadcn/ui tokens and `designing-ui` an empty lock, both carrying this
- * marker, so a project that renamed everything still reports that its screens
- * are being built against a direction nobody chose. AGENTS.md's Product
+ * the design direction and the product. `designing-ui` ships an empty lock
+ * carrying this marker, so a project that renamed everything still reports
+ * that its screens are being built against a direction nobody chose. AGENTS.md's Product
  * section carries the product marker until the new extension describes its
  * purpose, single purpose, core actions and non-goals, immediately after
  * renaming.
@@ -95,14 +94,13 @@ const PLACEHOLDERS = [
  * like any other row.
  *
  * The product and design-direction rows sit outside that count: AGENTS.md
- * carries the product marker; the stylesheet and both copies of
- * `designing-ui` carry the design marker until a new extension settles its
+ * carries the product marker; both copies of `designing-ui` carry the
+ * design marker until a new extension settles its
  * direction, which `starting-an-app` sequences after the rename.
  */
 const EXPECTED_INVENTORY = [
   ".agents/skills/designing-ui/SKILL.md: DESIGN DIRECTION: UNSETTLED",
   ".claude/skills/designing-ui/SKILL.md: DESIGN DIRECTION: UNSETTLED",
-  "src/assets/globals.css: DESIGN DIRECTION: UNSETTLED",
 ];
 
 /**
@@ -136,8 +134,8 @@ describe("the template's own identity strings", () => {
     "package.json",
     "CONTRIBUTING.md",
     "AGENTS.md",
-    "src/entrypoints/popup/main.tsx",
-    "src/core/result.ts",
+    "src/entrypoints/content.ts",
+    "src/content/dark-theme.ts",
     "src/locales/en.json",
     "e2e/content.spec.ts",
     "scripts/check-staged.mjs",

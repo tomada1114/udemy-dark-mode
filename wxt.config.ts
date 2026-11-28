@@ -20,13 +20,6 @@ export default defineConfig({
     name: "__MSG_extName__",
     description: "__MSG_extDescription__",
     default_locale: "en",
-    // Every entry is a consent prompt a user reads at install time, and adding
-    // one later disables the extension for every existing user until they
-    // accept it. `changing-permissions` owns this list.
-    permissions: ["storage"],
-    action: {
-      default_title: "__MSG_extName__",
-    },
   },
   vite: () => ({
     plugins: [tailwindcss()],

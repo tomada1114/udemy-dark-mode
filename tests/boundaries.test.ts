@@ -135,20 +135,11 @@ const message = "imported from ../background/index by hand";
  * @remarks
  * A named subset rather than the whole tree: enumerating every module made the
  * suite fail on each legal new file, which teaches its reader to edit the
- * expectation. Each entry earns its place — three directories deep (the
- * recursion), a `.tsx` beside an `index.html` (the extension filter), an
- * entrypoint at the top of its tree, and one module in each zone the rules
- * below are about.
+ * expectation. Each entry earns its place: one module in each zone that holds
+ * modules, which between them prove the walk recurses into a subdirectory of
+ * `src/`.
  */
-const SCAN_ANCHORS = [
-  "src/background/index.ts",
-  "src/components/hooks/use-stored-value.ts",
-  "src/content/dark-theme.ts",
-  "src/core/counter.ts",
-  "src/entrypoints/background.ts",
-  "src/entrypoints/popup/main.tsx",
-  "src/platform/storage.ts",
-];
+const SCAN_ANCHORS = ["src/content/dark-theme.ts", "src/entrypoints/content.ts"];
 
 describe("the import scanner the zone assertions run on", () => {
   it("finds every spelling of an import and nothing that only looks like one", () => {
@@ -166,24 +157,10 @@ describe("the import scanner the zone assertions run on", () => {
 
   it.each([
     [
-      "src/background/index.ts",
-      [
-        "../core/counter",
-        "../platform/badge",
-        "../platform/messaging",
-        "../platform/storage",
-      ],
+      "src/entrypoints/content.ts",
+      ["wxt/utils/define-content-script", "../content/dark-theme"],
     ],
-    ["src/entrypoints/background.ts", ["wxt/utils/define-background", "../background"]],
-    [
-      "src/components/ui/button.tsx",
-      [
-        "@radix-ui/react-slot",
-        "class-variance-authority",
-        "react",
-        "@/components/lib/utils",
-      ],
-    ],
+    ["src/content/dark-theme.ts", []],
   ])("reads %s as %p", (file, expected) => {
     const module = sourceModules.find((candidate) => candidate.file === file);
     expect(module?.specifiers).toStrictEqual(expected);
@@ -243,40 +220,20 @@ describe("the import scanner the zone assertions run on", () => {
  * the two layers are checked independently, so a rule deleted there still
  * fails here.
  *
- * `src/assets` and `src/locales` hold a stylesheet and the catalogs, no
- * modules, so their rows are empty and exist only so the zone list below is
- * complete.
+ * `src/locales` holds the catalogs, no modules, so its row is empty and exists
+ * only so the zone list below is complete. `src/content`'s row still names
+ * `src/background` and `src/components`, which this extension does not have:
+ * a zone recreated later is forbidden to the content script from the start.
  */
 const FORBIDDEN_ZONE_IMPORTS: Readonly<Record<string, readonly string[]>> = {
-  "src/assets": [],
-  "src/background": ["src/components", "src/content", "src/entrypoints"],
-  "src/components": [
-    "src/background",
-    "src/content",
-    "src/entrypoints",
-    "src/platform",
-  ],
   "src/content": ["src/background", "src/components", "src/entrypoints"],
-  "src/core": [
-    "src/background",
-    "src/components",
-    "src/content",
-    "src/entrypoints",
-    "src/platform",
-  ],
   "src/entrypoints": [],
   "src/locales": [],
-  "src/platform": [
-    "src/background",
-    "src/components",
-    "src/content",
-    "src/entrypoints",
-  ],
 };
 
 /** Zones that hold modules, which the coverage case below insists it saw. */
 const MODULE_ZONES = Object.keys(FORBIDDEN_ZONE_IMPORTS).filter(
-  (zone) => zone !== "src/assets" && zone !== "src/locales",
+  (zone) => zone !== "src/locales",
 );
 
 /** Whether `resolved` is `zone` itself or a module inside it. */
@@ -354,11 +311,11 @@ describe("src/ imports run one way: entrypoints on top, then background and cont
   it("reports a crossing when there is one, so the rows above are not vacuous", () => {
     const offenders = crossZoneOffenders([
       {
-        file: "src/core/probe.ts",
-        specifiers: ["../platform/storage", "./counter", "react"],
+        file: "src/content/probe.ts",
+        specifiers: ["../entrypoints/content", "./dark-theme", "react"],
       },
     ]);
-    expect(offenders).toStrictEqual(["src/core/probe.ts: ../platform/storage"]);
+    expect(offenders).toStrictEqual(["src/content/probe.ts: ../entrypoints/content"]);
   });
 
   // The same control for the spelling the alias made possible. Without the
@@ -367,81 +324,56 @@ describe("src/ imports run one way: entrypoints on top, then background and cont
   it("reports an aliased crossing too, so the @/ spelling is not a way around the table", () => {
     const offenders = crossZoneOffenders([
       {
-        file: "src/components/probe.tsx",
-        specifiers: [
-          "@/platform/storage",
-          "@/core/counter",
-          "@/components/lib/utils",
-          "react",
-        ],
+        file: "src/content/probe.ts",
+        specifiers: ["@/entrypoints/content", "@/content/dark-theme", "react"],
       },
     ]);
-    expect(offenders).toStrictEqual(["src/components/probe.tsx: @/platform/storage"]);
+    expect(offenders).toStrictEqual(["src/content/probe.ts: @/entrypoints/content"]);
   });
 });
 
-/** Every package that reaches a browser or extension API. */
-const BROWSER_APIS = [
-  "wxt",
-  "@wxt-dev",
-  "@webext-core",
-  "#i18n",
-  "webextension-polyfill",
-];
-
-/** React and the libraries the components are built from. */
+/** React and the libraries a screen is built from. */
 const UI_LIBRARIES = ["react", "react-dom", "@radix-ui"];
 
 /**
- * `importsPackage` treats a scope as a package, so `@wxt-dev` matches every
- * `@wxt-dev/…` subpath and the lists above stay one entry per vendor.
+ * `importsPackage` treats a scope as a package, so `@radix-ui` matches every
+ * `@radix-ui/…` subpath and the list above stays one entry per vendor.
  */
 describe("each zone names only the libraries its context has", () => {
-  it.each([
-    ["src/core", [...BROWSER_APIS, ...UI_LIBRARIES]],
-    ["src/platform", UI_LIBRARIES],
-    ["src/background", UI_LIBRARIES],
-    ["src/content", UI_LIBRARIES],
-    ["src/components", BROWSER_APIS],
-  ])("%s imports none of %p", (zone, packages) => {
-    expect(packageOffenders(modulesIn(zone), packages)).toStrictEqual([]);
-  });
+  it.each([["src/content", UI_LIBRARIES]])(
+    "%s imports none of %p",
+    (zone, packages) => {
+      expect(packageOffenders(modulesIn(zone), packages)).toStrictEqual([]);
+    },
+  );
 
-  it("reports a browser API in a component, so the rows above are not vacuous", () => {
+  it("reports a UI library in the content script, so the row above is not vacuous", () => {
     expect(
       packageOffenders(
         [
           {
-            file: "src/components/probe.tsx",
-            specifiers: ["wxt/browser", "@wxt-dev/storage", "react"],
+            file: "src/content/probe.ts",
+            specifiers: ["react", "@radix-ui/react-slot", "wxt/browser"],
           },
         ],
-        BROWSER_APIS,
+        UI_LIBRARIES,
       ),
     ).toStrictEqual([
-      "src/components/probe.tsx: wxt/browser",
-      "src/components/probe.tsx: @wxt-dev/storage",
+      "src/content/probe.ts: react",
+      "src/content/probe.ts: @radix-ui/react-slot",
     ]);
   });
 });
 
 describe("a screen reaches the service worker by message, never by import", () => {
-  // The popup and options pages live one directory down, under
-  // src/entrypoints/<name>/; the two top-level files are the worker's and the
-  // content script's own entrypoints, which do import their zones.
+  // A popup or options page would live one directory down, under
+  // src/entrypoints/<name>/; the top-level file is the content script's own
+  // entrypoint, which does import its zone. This extension has no screen
+  // today, so the case below holds for the first one added.
   const screens = sourceModules.filter(
     (module) =>
       module.file.startsWith("src/entrypoints/") && module.file.split("/").length > 3,
   );
-
-  it("finds the screens it is about", () => {
-    expect(screens.map((module) => module.file)).toEqual(
-      expect.arrayContaining([
-        "src/entrypoints/popup/main.tsx",
-        "src/entrypoints/options/main.tsx",
-      ]),
-    );
-  });
 
   it("leaves every screen importing nothing from src/background or src/content", () => {
     const offenders = screens.flatMap((module) =>

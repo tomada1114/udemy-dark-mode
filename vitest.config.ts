@@ -165,28 +165,16 @@ export default defineConfig({
       // their own coverage.
       thresholds: {
         // The floor covers the zones whose code is this repository's own
-        // logic. `src/entrypoints/**` and the `.tsx` half of
-        // `src/components/**` are deliberately absent: they are WXT entry
-        // points and rendered markup, and a floor they cannot meet would only
-        // teach the next author to move the number. What exercises them
-        // instead is the Playwright suite under `e2e/`, which loads the built
-        // extension into Chromium. Nothing of that shows up here: coverage
+        // logic. `src/entrypoints/**` is deliberately absent: those are WXT
+        // entry points, and a floor they cannot meet would only teach the next
+        // author to move the number. What exercises them instead is the
+        // Playwright suite under `e2e/`, which loads the built extension into
+        // Chromium. Nothing of that shows up here: coverage
         // stops at the process boundary. They stay inside `include` above, so
         // they still report as a percentage — they simply have no floor to
         // trip. This is a narrower threshold glob, not a `coverage.exclude`
         // entry, which AGENTS.md forbids by name.
-        "src/{core,platform,background,content}/**": {
-          lines: 80,
-          functions: 80,
-          statements: 80,
-          branches: 80,
-        },
-        // `src/components/**` mixes rendered markup with plain logic — a
-        // hook, a formatter — and only the `.tsx` files have a rendering step
-        // to excuse them. The `.ts` files are held to the same floor as the
-        // zones above, so moving logic out of `src/platform/` into a component
-        // module is not a way out of one.
-        "src/components/**/*.ts": {
+        "src/content/**": {
           lines: 80,
           functions: 80,
           statements: 80,

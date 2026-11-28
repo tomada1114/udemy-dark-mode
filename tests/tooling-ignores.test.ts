@@ -125,8 +125,8 @@ describe("the automation-only no-console boundary in eslint.config.mjs", () => {
   it.each([
     ["a repository automation script", "scripts/clean.mjs", 0],
     ["an automation script inside a skill", `${source}/scripts/survey-prs.mjs`, 0],
-    ["a popup entrypoint", "src/entrypoints/popup/main.tsx", 2],
-    ["the service worker's logic", "src/background/index.ts", 2],
+    ["a content-script entrypoint", "src/entrypoints/content.ts", 2],
+    ["the content script's logic", "src/content/dark-theme.ts", 2],
   ])("sets no-console to %s for %s", async (_label, relative, expected) => {
     const config = (await eslint.calculateConfigForFile(
       path.join(repoRoot, relative),

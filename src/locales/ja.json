@@ -1,14 +1,4 @@
 {
   "extName": "Udemy ダークモード",
-  "extDescription": "Udemy のレクチャー画面をダークモードで表示します。",
-  "popup": {
-    "heading": "クリック数",
-    "increment": "クリックを数える",
-    "openOptions": "設定",
-    "incrementError": "クリックを数えられませんでした。もう一度お試しください。"
-  },
-  "options": {
-    "heading": "設定",
-    "showBadge": "ツールバーのアイコンに回数を表示する"
-  }
+  "extDescription": "Udemy のレクチャー画面をダークモードで表示します。"
 }

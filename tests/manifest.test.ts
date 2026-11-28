@@ -17,7 +17,7 @@ import { repoRoot } from "./repo-tree";
 
 /** The consent surface, exactly. Every field a user is asked to accept. */
 const EXPECTED_CONSENT = {
-  permissions: ["storage"],
+  permissions: undefined,
   optional_permissions: undefined,
   host_permissions: undefined,
   optional_host_permissions: undefined,
@@ -62,9 +62,11 @@ describe.each([
     manifest = JSON.parse(readFileSync(file, "utf8")) as Manifest;
   });
 
-  it("is Manifest V3 with a service worker background", () => {
+  // The extension is one content script; a service worker appearing here means
+  // a background entrypoint came back without anyone deciding it should.
+  it("is Manifest V3 with no background service worker", () => {
     expect(manifest.manifest_version).toBe(3);
-    expect(manifest.background?.service_worker).toBeTypeOf("string");
+    expect(manifest.background).toBeUndefined();
   });
 
   it("asks for exactly the pinned permissions and host access", () => {
