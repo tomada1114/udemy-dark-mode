@@ -31,17 +31,13 @@ guaranteed time to acknowledge, assess, or fix a report. A confirmed vulnerabili
 fixed on `main` and disclosed through a GitHub security advisory, crediting the reporter
 unless they ask not to be named.
 
-This policy covers this template only. An extension cut from it inherits this file
-verbatim and replaces this section with its own commitments, and the reporting link
-above with its own repository's.
+This is a small personal project. It is not published to a browser store; users load it
+unpacked from a build of `main`.
 
 ## Supported versions
 
-Only `main` is supported. The template itself is never published to a store, so there is
-no older version to patch: a fix lands on `main` and nowhere else. An extension already
-cut from the template does not receive that fix automatically; it has to port the change
-itself, and ship it as a new store version — browsers update installed extensions from
-the store, never from this repository.
+Only `main` is supported. There are no releases to patch: a fix lands on `main`, and
+users pick it up by pulling, rebuilding and reloading the unpacked extension.
 
 ## What the extension itself guards
 
@@ -54,8 +50,9 @@ the store, never from this repository.
   `web_accessible_resources` and `externally_connectable` in the built manifest are
   pinned literally by `tests/manifest.test.ts`, so widening any of them is a reviewed
   diff.
-- **Stored values are parsed, not trusted.** Synced settings are read field by field
-  (`parseSettings`), because another device or release may have written them.
+- **No storage, no messages, no network.** The extension is one content script that adds
+  a stylesheet to Udemy's lecture pages. It reads nothing from the page, stores nothing,
+  and sends nothing anywhere.
 - **Nothing secret is bundled.** Everything in the package is readable by anyone who
   installs it; store credentials live only in the `store-submission` environment's
   secrets.

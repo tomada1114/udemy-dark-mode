@@ -1,131 +1,85 @@
-# udemy-dark-mode
+# Udemy Dark Mode
 
 [![CI](https://github.com/tomada1114/udemy-dark-mode/actions/workflows/ci.yml/badge.svg)](https://github.com/tomada1114/udemy-dark-mode/actions/workflows/ci.yml)
 
-A Chrome extension that gives the Udemy lecture page a dark theme.
+English | [日本語](README.ja.md)
 
-## What this is
+A Chrome extension that shows Udemy's lecture page in a dark theme: the course content
+sidebar, the transcript, the tabs under the video (Overview, Q&A, Notes, Announcements,
+Reviews, Learning tools) and the header.
 
-A starting point for a Manifest V3 browser extension for Chrome and Edge, built with
-[WXT](https://wxt.dev) in ESM-only TypeScript. The popup and options page are React
-screens styled with Tailwind v4 and shadcn/ui; a service worker and a content script sit
-beside them.
+![The Udemy lecture page in dark mode (course content masked)](docs/images/screenshot.png)
 
-What it ships is less a feature than a shape that holds up once the extension is in
-users' hands:
+- **Lecture pages only.** It runs on `https://www.udemy.com/course/*/learn/*` and
+  nowhere else.
+- **Nothing to set up.** Open a lecture and the page is dark. There is no popup and no
+  settings page.
+- **No permissions beyond that page.** It adds one stylesheet. It reads nothing, stores
+  nothing and sends nothing.
 
-- **Every extension context, with one tested example.** The popup counts clicks by
-  messaging the service worker, the service worker keeps the count in storage and on the
-  toolbar badge, the options page turns the badge off through synced storage, and the
-  content script marks `https://example.com/*`. Each is small enough to replace on day
-  one and complete enough to copy from.
-- **Tests at three levels.** Unit tests run the storage, messaging and service-worker
-  logic against an in-memory browser (`fakeBrowser`); component tests render the screens
-  under jsdom; and a Playwright suite loads the built extension into headless Chromium
-  and clicks through it. A fourth suite pins the permissions in the generated manifest,
-  so a new consent prompt cannot slip into a release unreviewed.
-- **Boundaries a linter enforces.** Code is split by the context it runs in, and ESLint
-  plus a module-graph test keep a component from reaching a browser API, the service
-  worker from importing a screen, and any file from building markup out of strings.
-- **A tag-driven release.** Pushing `v<version>` builds, re-runs the browser tests,
-  packages Chrome and Edge zips, attaches them to a GitHub release, and — after a human
-  approves the deployment — submits both to their stores.
+It is not affiliated with or endorsed by Udemy.
 
-`AGENTS.md` describes the architecture and the rules; this file is the tour.
+## Install
 
-## Quick start
+The extension is not in the Chrome Web Store. Build it and load it unpacked.
 
-Use Node.js 24 (the version in `.node-version`) and Corepack:
+You need Node.js 24 (see `.node-version`) and Corepack.
 
 ```sh
+git clone https://github.com/tomada1114/udemy-dark-mode.git
+cd udemy-dark-mode
 corepack enable
-corepack pnpm@11.18.0 install --frozen-lockfile
-pnpm dev
+pnpm install
+pnpm build
 ```
 
-`pnpm dev` builds the extension in watch mode and opens a separate Chromium window with
-it loaded and a throwaway profile, so your own browser and profile are untouched. Click
-the toolbar icon for the popup; its options page is one button away, and visiting
-<https://example.com> shows the content script's marker. Edits reload the extension on
-their own. `pnpm dev:edge` does the same for Microsoft Edge.
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and select `.output/chrome-mv3` inside the clone. The folder
+   starts with a dot, so in the macOS file dialog press <kbd>Cmd</kbd>+<kbd>Shift</kbd>+
+   <kbd>.</kbd> to show it, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> to type the
+   path.
+3. Open a Udemy lecture.
 
-To load a production build by hand instead, run `pnpm build` and, in a Chrome profile
-you keep for development, choose **Load unpacked** on `chrome://extensions` (with
-Developer mode on), pointing it at `.output/chrome-mv3/`.
+Microsoft Edge works the same way: run `pnpm build:edge` and load `.output/edge-mv3`
+from `edge://extensions`.
 
-## Testing
+To update, `git pull`, run `pnpm build` again, press the reload button on the
+extension's card in `chrome://extensions`, and reload the Udemy tab.
 
-```sh
-pnpm test             # unit, component and automation suites
-pnpm e2e:browsers     # once per machine: Playwright's Chromium
-pnpm build && pnpm build:edge && pnpm test:manifest && pnpm test:e2e
-pnpm check:source     # everything CI runs, in one command
-```
+## How it works
 
-The end-to-end suite needs Playwright's own Chromium because branded Google Chrome no
-longer loads an unpacked extension from the command line. It runs headless and offline:
-the page the content script is tested against is served by the test itself.
+The content script (`src/entrypoints/content.ts`) adds a `<style>` element at
+`document_start`, so the page never flashes white. The stylesheet lives in
+[`src/content/dark-theme.ts`](src/content/dark-theme.ts):
 
-## Extending the extension
+- It overrides Udemy's `--applied-*` color tokens with `!important`, because Udemy loads
+  more stylesheets after the extension's and those redefine the tokens.
+- Many of Udemy's components have colors compiled in as literals, so those are matched
+  by the stable prefix of their CSS-module class, such as `[class*="sidebar--content"]`.
+  The hash after the prefix changes with every Udemy deploy; the prefix rarely does.
 
-Each kind of change has a skill under `.agents/skills/` that holds its rules —
-`building-entrypoints` for a new context or message, `managing-storage` for a stored
-key, `changing-permissions` for anything a user consents to, and `releasing-to-stores`
-for shipping. The short version:
+When Udemy renames a component, the part it styled turns light again. That is the most
+likely bug, and the easiest to fix.
 
-- **A new screen or script** is a file or folder under `src/entrypoints/`; WXT turns it
-  into a manifest entry. Keep it to wiring, and put its logic in the zone for its
-  context (`src/background/`, `src/content/`, `src/components/`).
-- **A new stored value** is declared in `src/platform/storage.ts` with a `version`, and
-  changing its shape later means a migration — users keep what the previous release
-  wrote.
-- **A new message** is a line in `ProtocolMap` in `src/platform/messaging.ts`, typed on
-  both ends.
-- **A new permission or site** changes the install prompt and disables the extension for
-  existing users until they accept it, so `tests/manifest.test.ts` makes it a visible
-  diff.
+## Reporting a light spot
 
-## Starting a new extension from this template
-
-Create a repository from this template, then work through
-[`starting-an-app`](.agents/skills/starting-an-app/SKILL.md), which owns the procedure
-and its order: rename, describe the product and its single purpose, replace the sample
-behavior and icons, choose the locales, settle the design direction before the first
-screen of your own, review the permissions, and set up the store submission.
-
-The title, the description and the author above are this template's own identity
-strings, deliberately left as placeholders. `tests/placeholders.test.ts` holds the
-complete list of where one still stands, and a new extension is finished renaming when
-that list is empty and the test is green.
-
-The template ships shadcn/ui's stock neutral tokens so a copied component renders, not a
-design anyone chose — `src/assets/globals.css` and the
-[`designing-ui`](.agents/skills/designing-ui/SKILL.md) skill both say so, and the same
-inventory reports it until the direction is settled.
-
-## Publishing
-
-The store listing and privacy disclosures start from the templates in
-[`docs/store-listing.md`](docs/store-listing.md) and
-[`docs/privacy-policy.md`](docs/privacy-policy.md). The first Chrome Web Store upload is
-manual — it is how the store assigns the extension its ID — and every release after it
-goes through `release.yml`.
-[`releasing-to-stores`](.agents/skills/releasing-to-stores/SKILL.md) lists the
-credentials it needs and the steps in order.
+Open an [issue](https://github.com/tomada1114/udemy-dark-mode/issues/new/choose) with a
+screenshot of what stayed light (mask the course content if you like) and, if you can,
+the element's class name from DevTools.
 
 ## Development
 
-This package is private on npm; what ships is the zip `pnpm zip` builds.
-
 ```sh
-corepack pnpm@11.18.0 install --frozen-lockfile
-pnpm check:quick
+pnpm check:quick      # format, lint, typecheck, unit tests
+pnpm e2e:browsers     # once per machine: Playwright's Chromium
+pnpm build && pnpm test:manifest && pnpm test:e2e
+pnpm check:source     # everything CI runs
 ```
 
-The install puts the Git hooks in place on its own and generates WXT's types into
-`.wxt/`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete workflow, and
-[AGENTS.md](AGENTS.md) for the architecture, the command index, and the rules every
-change is held to.
+The end-to-end suite loads the built extension into headless Chromium and checks it
+against a fake lecture page served by the test, so it runs offline.
+[CONTRIBUTING.md](CONTRIBUTING.md) has the full workflow, and [AGENTS.md](AGENTS.md) has
+the architecture and the rules every change follows.
 
 ## License
 
