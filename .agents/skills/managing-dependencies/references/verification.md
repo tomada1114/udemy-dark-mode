@@ -26,9 +26,11 @@ The suite for the module that actually consumes the bumped package, run on its o
 pnpm exec vitest run tests/<module>.test.ts
 ```
 
-A `@webext-core/messaging` bump surfaces first in `tests/background.test.ts`, which
-sends a real message through it on `fakeBrowser`; a `react` bump in the component tests;
-a `wxt` bump anywhere `fakeBrowser` or `WxtVitest` is involved, and then in the build.
+A `jsdom` bump surfaces first in `tests/dark-theme.test.ts`, which runs the content
+script's logic under a jsdom docblock; an `@wxt-dev/i18n` bump in
+`pnpm exec wxt prepare` and the build, which compile the catalogs; a `wxt` bump anywhere
+`fakeBrowser` or `WxtVitest` is involved, and then in the build and
+`e2e/content.spec.ts`.
 
 What a shipped package costs, read off the build:
 

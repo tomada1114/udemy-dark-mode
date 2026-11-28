@@ -78,10 +78,10 @@ Run `pnpm check:source` before requesting review.
 
 A change is not sized by a version number until it is released; `releasing-to-stores`
 owns the bump. What decides whether a pull request also has to touch a test or a
-document is what the change is observable as: a stored key, a message, a permission or a
-user-visible string outlives the release that changed it, so it needs its test (and, for
-a stored shape, its migration) in the same pull request, and a rule that changed needs
-the file that owns that rule changed with it. Call out any change to the manifest's
-permissions or match patterns in the pull request description — it changes what every
-user is asked to accept. AGENTS.md says which surfaces are observable and which are
-private; the `updating-docs` skill says when a change reaches `README.md` or this file.
+document is what the change is observable as: a permission, a content-script match or a
+user-visible string outlives the release that changed it, so it needs its test in the
+same pull request, and a rule that changed needs the file that owns that rule changed
+with it. Call out any change to the manifest's permissions or match patterns in the pull
+request description — it changes what every user is asked to accept. AGENTS.md says
+which surfaces are observable and which are private; the `updating-docs` skill says when
+a change reaches `README.md` or this file.

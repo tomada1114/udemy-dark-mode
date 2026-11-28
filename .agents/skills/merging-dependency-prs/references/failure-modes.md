@@ -86,12 +86,12 @@ wants. Never silence it with `@ts-expect-error` or an `eslint-disable` to land t
 at `Build`, `Build for Edge`, `Manifest test` or `End-to-end tests`. Often the only
 failing job.
 
-**Cause:** a bump to `wxt` or a `@wxt-dev/*` module, `vite`, `react`, `react-dom`,
-`@tailwindcss/vite`, or anything `wxt.config.ts` loads. `wxt build` runs the bundler,
-generates the manifest from the entrypoints and compiles the locale catalogs — a surface
-no unit test reaches, so it is the first place a build-tool bump shows up. A
-`@playwright/test` bump fails `End-to-end tests` until the matching Chromium is
-installed, which CI's `Install Chromium for Playwright` step does on its own.
+**Cause:** a bump to `wxt` or a `@wxt-dev/*` module, `vite`, or anything `wxt.config.ts`
+loads. `wxt build` runs the bundler, generates the manifest from the entrypoints and
+compiles the locale catalogs — a surface no unit test reaches, so it is the first place
+a build-tool bump shows up. A `@playwright/test` bump fails `End-to-end tests` until the
+matching Chromium is installed, which CI's `Install Chromium for Playwright` step does
+on its own.
 
 **Fix:** reproduce it locally, since the CI log truncates the part that matters:
 
@@ -108,8 +108,8 @@ mechanical and belongs on the branch. Two failures are not:
   That is a change every user is prompted for, not a bump: hold the PR and report the
   diff. **BACKGROUND:** `changing-permissions`. Never edit the pinned values in
   `tests/manifest.test.ts` to land it.
-- **A changed entrypoint or storage API** — a moved `define*` helper, a different
-  `storage.defineItem` contract — is a migration rather than a bump: hold the PR and
+- **A changed entrypoint API** — a moved `define*` helper, a different
+  `ContentScriptContext` contract — is a migration rather than a bump: hold the PR and
   report what the release notes ask for.
 
 Never drop a build or test step, and never turn auto-imports back on in `wxt.config.ts`

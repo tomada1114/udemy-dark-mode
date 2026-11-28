@@ -1,41 +1,39 @@
 ---
 name: writing-typescript
 description: >
-  Use when writing or reviewing TypeScript under src/** (.ts or .tsx): narrowing unknown
-  read back from storage or a message instead of any, `satisfies` vs `as`, a type guard,
-  interface vs type, an exhaustive switch over a union, inline `import type` under
-  verbatimModuleSyntax, why `enum` and `export *` are rejected, annotating a return type
-  or a generic boundary, noUncheckedIndexedAccess, exactOptionalPropertyTypes or
-  noPropertyAccessFromIndexSignature, placing a constant, keeping src/core pure, state
-  that must survive a service-worker restart, or a logic bug in a src/ function.
+  Use when writing or reviewing TypeScript under src/** (.ts): narrowing unknown from an
+  untyped boundary - a page's DOM, a caught error, JSON.parse - instead of any,
+  `satisfies` vs `as`, a type guard, interface vs type, an exhaustive switch over a
+  union, inline `import type` under verbatimModuleSyntax, why `enum` and `export *` are
+  rejected, annotating a return type or a generic boundary, noUncheckedIndexedAccess,
+  exactOptionalPropertyTypes or noPropertyAccessFromIndexSignature, placing a constant,
+  passing the document or a clock in as an argument, or a logic bug in a src/ function.
 ---
 
 # Writing TypeScript
 
-**Owns:** type-system judgment, naming, constant placement, and what keeps `src/core/**`
-pure, inside a module under `src/**`. **Does not own:** the shape of an error class and
-the `ERR_*` code vocabulary (`designing-errors`); which context and entrypoint a piece
-of logic belongs in (`building-entrypoints`); a stored key's declaration and migration
-(`managing-storage`); compile-time assertions with `expectTypeOf` (`type-testing`); the
-`.mjs` files under `scripts/` (`writing-repo-scripts`).
+**Owns:** type-system judgment, naming, constant placement, and what keeps a module
+testable without a browser, inside a module under `src/**`. **Does not own:** the shape
+of an error class and the `ERR_*` code vocabulary (`designing-errors`); which context
+and entrypoint a piece of logic belongs in (`building-entrypoints`); compile-time
+assertions with `expectTypeOf` (`type-testing`); the `.mjs` files under `scripts/`
+(`writing-repo-scripts`).
 
 ## Naming and constants
 
 - An error `code` string is not a naming decision made here — **REQUIRED:**
   `designing-errors` owns the `ERR_*` vocabulary for both `src/` and `scripts/`.
-- Keep a constant next to the code that reads it. For example, `BADGE_MAX` and
-  `BADGE_OVERFLOW` sit in `src/core/counter.ts` beside `formatBadge`, the one function
-  that reads them. Do not create a shared `constants.ts` grab-bag that forces unrelated
-  modules to import each other.
+- Keep a constant next to the code that reads it. For example, `THEME_ATTRIBUTE` and
+  `DARK_THEME_CSS` sit in `src/content/dark-theme.ts` beside `applyDarkTheme`, the one
+  function that reads them. Do not create a shared `constants.ts` grab-bag that forces
+  unrelated modules to import each other.
 
 ## Boundary types: unknown, any, and assertions
 
-- Take `unknown` at an untyped boundary and narrow it before use. A value read back from
-  storage that another release or device may have written, a message payload from a
-  content script, a caught error, the result of `JSON.parse`. For example,
-  `src/platform/storage.ts` declares the synced settings item as `defineItem<unknown>`
-  and hands every read to `parseSettings(value: unknown)`, which narrows field by field.
-  `any` disables checking for everything downstream of the boundary, not just at it.
+- Take `unknown` at an untyped boundary and narrow it before use: a value another
+  release may have written, a payload from a page, a caught error, the result of
+  `JSON.parse`. `any` disables checking for everything downstream of the boundary, not
+  just at it.
 - Prefer `satisfies` to `as` on a typed literal: `satisfies` keeps excess-property and
   missing-property checking, `as` silences both. `as const satisfies Record<K, V>` also
   keeps the literal keys, which is what makes a table exhaustive against a union: a
@@ -74,12 +72,8 @@ of logic belongs in (`building-entrypoints`); a stored key's declaration and mig
 - `exactOptionalPropertyTypes` makes an absent property and an explicit `undefined`
   distinct types. An options interface whose properties are genuinely omissible declares
   them `readonly` and `?:`. A property whose omission would be a bug takes a required
-  `T | undefined` instead, so a caller cannot drop it by accident — for example,
-  `CountPanelProps.count` is `number | undefined`, with `undefined` meaning "still
-  loading", and every caller has to say which it is passing.
-- The same flag meets React props: passing `prop={undefined}` explicitly does not
-  satisfy `readonly prop?: string`. When a caller really does pass `undefined` — a value
-  forwarded from a lookup, a prop threaded through a wrapper — widen that one prop to
+  `T | undefined` instead, so a caller cannot drop it by accident. When a caller really
+  does pass `undefined` — a value forwarded from a lookup — widen that one property to
   `prop?: string | undefined`. Do not reach for the compiler option.
 - `noPropertyAccessFromIndexSignature` forbids dot access on an index signature, while
   typed-lint's `dot-notation` pushes the other way for a literal key. A literal
@@ -101,11 +95,10 @@ of logic belongs in (`building-entrypoints`); a stored key's declaration and mig
   accidentally widen a generic that should stay preserved. **BACKGROUND:**
   `type-testing`.
 - Keep exported generics narrow: accept the widest reasonable input, return the
-  narrowest true output. For example, `useStoredValue<T>(source: StoredValue<T>)`
-  returns `T | undefined`, so a caller gets its own value's type back instead of
-  `unknown`, and `ok<T>(value: T): Result<T, never>` in `src/core/result.ts` uses
-  `never` to keep the value assignable to a `Result<T, E>` for any `E` without the
-  caller restating it.
+  narrowest true output, so a caller gets its own value's type back instead of
+  `unknown`. A helper that builds one member of a generic union types the parameter it
+  does not fill as `never`, which keeps its result assignable to every instantiation
+  without the caller restating it.
 - Let inference do the work inside a function body; reserve explicit annotations for
   boundaries (parameters, exported return types), not every local binding.
 
@@ -113,8 +106,7 @@ of logic belongs in (`building-entrypoints`); a stored key's declaration and mig
 
 - Prefer a discriminated union with a literal field (`ok`, `code`, `kind`) over a bag of
   optional flags when a value has mutually exclusive shapes, and narrow it by branching
-  on that field. `Result` is the one every zone is written against: `if (!result.ok)`
-  gives back `error` typed and `value` gone.
+  on that field.
 - Handle a union exhaustively by giving each member its own `case`. Do not add a
   `default` branch to make the check pass:
   `@typescript-eslint/switch-exhaustiveness-check` in `eslint.config.mjs` sets
@@ -126,17 +118,16 @@ of logic belongs in (`building-entrypoints`); a stored key's declaration and mig
 
 - `node:*` is not blocked by a lint rule under `src/`, and `@types/node` is in scope
   because `tsconfig.json` declares no `types` array — but nothing under `src/` runs on
-  Node. Every module is bundled into a service worker, a page or a content script, none
-  of which has a Node builtin to import. The type being in scope is not a permission.
-- What is real is the zone boundary: `core` names no browser API and no React,
-  `components` names no browser API, `background` and `content` name no screen, and a
-  screen reaches the service worker by message. AGENTS.md's Architecture section states
-  the direction and `eslint.config.mjs`'s `boundaries/*` blocks carry the patterns, with
-  `tests/boundaries.test.ts` asserting the same shape from the module graph. Read those
-  rather than a summary here.
-- Auto-imports are off (`imports: false` in `wxt.config.ts`), so `browser` and `storage`
-  are imported from `@wxt-dev/browser` and `@wxt-dev/storage`; `define*` helpers use
-  `wxt/...` subpaths. An invisible import is an edge neither boundary check can see.
+  Node. Every module is bundled into the content script, or into another extension
+  context, none of which has a Node builtin to import. The type being in scope is not a
+  permission.
+- What is real is the zone boundary: `content` names no entrypoint and no UI library.
+  AGENTS.md's Architecture section states the direction and `eslint.config.mjs`'s
+  `boundaries/*` blocks carry the patterns, with `tests/boundaries.test.ts` asserting
+  the same shape from the module graph. Read those rather than a summary here.
+- Auto-imports are off (`imports: false` in `wxt.config.ts`), so `browser` is imported
+  from `wxt/browser` and `define*` helpers from `wxt/...` subpaths. An invisible import
+  is an edge neither boundary check can see.
 - A module names every symbol it exports. `export *` is banned under `src/`
   (`no-restricted-syntax`), so what a zone offers the one above is exactly what a
   reviewer can read in a diff, and a default export is reserved for the entrypoint files
@@ -146,37 +137,20 @@ of logic belongs in (`building-entrypoints`); a stored key's declaration and mig
   `src/size-budget` block is a module doing more than one thing. Split it; the number is
   a ceiling, not a target, and raising it is what AGENTS.md rules out.
 
-## Core logic
+## Pass the world in
 
-The import boundary keeps the framework out of `src/core/**`; these rules keep what is
-left testable without one. No gate enforces them — a `Date.now()` in core passes lint,
-typecheck and every test.
+No gate enforces this — a `Date.now()` in a helper passes lint, typecheck and every test
+— but it is what keeps logic under `src/content/` testable without a browser.
 
-- Core is handed what the outside world supplies; it never reads it. The current time
-  (`now: Date`, or `clock: () => Date` when one call needs several readings),
-  randomness, configuration, and the result of any I/O arrive as arguments. So no
-  `Date.now()`, argument-less `new Date()`, `Math.random()`, `crypto.randomUUID()`,
-  `import.meta.env`, `fetch`, a `browser.*` call or a storage read under `src/core/`.
-- The caller supplies them: the service-worker or content-script module that calls core
-  is where the clock is read and storage is awaited, and `import.meta.env` is read
-  outside core too. Everything it inlines ships in the zip, so it never holds a secret.
-- A tuning value — a threshold, a limit, a weight — lives in one exported value per
-  concern, beside the module that consumes it, and is passed in rather than scattered as
-  literals through a body, so a test hands in another value instead of patching the
-  module. For example, `BADGE_MAX` is the one limit `formatBadge` reads.
-- A state transition takes the current value and returns the next one, or an `err()`
-  from `src/core/result.ts` when the move is not allowed. It never mutates its input;
-  declare state `readonly` so a mutation fails to compile. For example,
-  `nextCount(current)` answers the next count and leaves storing it to the caller.
-
-## State outlives nothing but storage
-
-The service worker is stopped whenever it idles and the popup is destroyed every time it
-closes, so a module-level `let` holding a value between events is lost without an error
-and comes back as its initial value. State that has to survive belongs in a key declared
-in `src/platform/storage.ts` (**REQUIRED:** `managing-storage`), read at the start of
-each event. A module-level constant is fine; a module-level cache is a bug that passes
-every unit test, because a test process never idles.
+- A function is handed what the outside world supplies: `applyDarkTheme(document)` takes
+  the document it writes into rather than reading the global, and the current time,
+  randomness and configuration arrive the same way. The entrypoint is where the global
+  is read and handed in.
+- `import.meta.env` is inlined into the zip, so it never holds a secret.
+- A module-level `let` holding a value between events is lost whenever its context is
+  torn down — the page reloads, an update invalidates the script, a service worker idles
+  — and comes back as its initial value without an error. A module-level constant is
+  fine.
 
 Before reaching for an architectural pattern out of habit, read
 [references/patterns-not-adopted.md](references/patterns-not-adopted.md).

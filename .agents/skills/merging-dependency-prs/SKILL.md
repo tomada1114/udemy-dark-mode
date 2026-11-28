@@ -47,11 +47,8 @@ making the plan. Diagnose failing checks with
 [failure modes](references/failure-modes.md). Read upstream release notes for every
 major, including a 0.x minor promoted to major.
 
-Treat a framework family as one reviewed unit:
-
-- `react`, `react-dom` and `@types/react` move together, with `@types/react-dom` when it
-  is present.
-- `tailwindcss` and `@tailwindcss/vite` stay on the same version line.
+Treat a framework family as one reviewed unit: `vitest` and `@vitest/coverage-v8`, whose
+exact `vitest` peer makes a split pair fail the install, move to the same version.
 
 If open PRs leave a family split, complete it on the combined branch and list the exact
 companion packages and target ranges in the plan. Adding a package still needs the

@@ -47,10 +47,11 @@ allowBuilds:
 # Transitive-version overrides. None of them relaxes the policy above.
 overrides:
   # semver@6.3.1 carries no provenance while earlier-published semver releases
-  # do, so trustPolicy: no-downgrade refuses it. It arrives through @babel/core,
-  # which eslint-plugin-react-hooks depends on. Deliberately global rather than
-  # one `parent>child` edge: a future transitive dependency reaching for
-  # semver@6 would otherwise silently reopen the same failure. semver 7 answers
-  # the same range queries. Drop this once 6.3.1 regains provenance or nothing
-  # reaches for semver@6.
+  # do, so trustPolicy: no-downgrade refuses it. It arrived through @babel/core,
+  # which the removed React tooling depended on; nothing installed today asks
+  # for semver@6 (observed with `pnpm why semver`, 2026-11-28). Deliberately
+  # global rather than one `parent>child` edge: a future transitive dependency
+  # reaching for semver@6 would otherwise silently reopen the same failure.
+  # semver 7 answers the same range queries. Drop this once 6.3.1 regains
+  # provenance or the owner decides the guard is no longer worth keeping.
   semver: ^7.7.4

@@ -144,8 +144,8 @@ _content_ — `check:staged` today — must stay in the group that runs after `f
 Two jobs carry no `glob` on purpose: `check:staged` has to see every staged path
 whatever its extension, and `test:related` has to see the paths themselves to work out
 what is related, including a staged test file with no production counterpart. Adding a
-glob to either narrows it in a way nothing reports. When a new extension enters the tree
-(`.tsx` did), the globbed jobs are the ones to revisit.
+glob to either narrows it in a way nothing reports. When a new file extension enters the
+tree, the globbed jobs are the ones to revisit.
 
 ## What `check:staged` actually covers
 
@@ -242,40 +242,44 @@ Traps that have cost time here:
   all six forms per zone. A resolver reads neither `paths` nor this config: WXT resolves
   the alias for the build, and `WxtVitest` in `vitest.config.ts` hands the same alias to
   every test project.
-- The browser-API and UI-library groups (`BROWSER_APIS`, `UI_LIBRARIES`) are package
-  name lists. A new package that reaches a browser API or renders UI is added to the
-  matching list in the same change, or `core` and `components` can import it unseen.
+- `UI_LIBRARIES` is a package name list the content script may not import, though none
+  is installed. A new package that renders UI is added to it in the same change, or
+  `src/content/` can import it unseen. The `background` and `components` zone patterns
+  stay forbidden to `src/content/` the same way, so a zone created later starts outside
+  the content script's reach.
 - `eslintConfigPrettier` must stay the last element of the exported array. Anywhere else
   it stops turning off the stylistic rules that would fight Prettier, and the two gates
   then disagree about the same file.
-- A shared config spread in as published applies to every file the config sees.
-  `src/react-hooks` re-scopes `eslint-plugin-react-hooks` to `src/` on the way in;
-  spreading a new shared config unscoped puts its rules on `scripts/**`, `tests/**` and
-  `e2e/**`.
-- The named blocks are the map: `src/no-dynamic-code`, `src/react-hooks`,
-  `src/shared-syntax`, `public-api/explicit-surface`, `src/size-budget`,
-  `src/entrypoints-stay-thin`, the six `boundaries/*` zone blocks,
-  `boundaries/private-trees-are-not-importable`, `automation/node-scripts`,
-  `tests/vitest-rules` and `tests/relaxations`. The six zone blocks are one import order
-  written per zone, so they match disjoint file sets by construction; the private-trees
-  block protects `src/internal/` from `tests/`, `e2e/` and `scripts/`. Name a new block
-  the same way — the name is what a reader, and ESLint's own config inspector, has to
-  identify it by.
+- A shared config spread in as published applies to every file the config sees. One
+  meant for `src/` only is re-scoped with `files` on the way in; spreading it unscoped
+  puts its rules on `scripts/**`, `tests/**` and `e2e/**`.
+- The named blocks are the map: `src/no-dynamic-code`, `src/shared-syntax`,
+  `public-api/explicit-surface`, `src/size-budget`, `src/entrypoints-stay-thin`,
+  `boundaries/content-runs-without-a-screen`, `boundaries/screens-message-the-worker`,
+  `automation/node-scripts`, `tests/vitest-rules`, `tests/relaxations` and
+  `boundaries/private-trees-are-not-importable`. The two zone blocks are one import
+  order written per zone, so they match disjoint file sets by construction;
+  `boundaries/screens-message-the-worker` matches `src/entrypoints/*/**`, which holds no
+  file today, and stays so an extension page added later starts inside its rule. The
+  private-trees block protects `src/internal/` from `tests/`, `e2e/` and `scripts/`.
+  Name a new block the same way — the name is what a reader, and ESLint's own config
+  inspector, has to identify it by.
 - `tests/boundaries.test.ts` asserts those same edges from the module graph, and it pins
   zones rather than files. An exhaustive list of the modules under `src/` failed on
   every legal new file, which teaches its reader to edit the meta-test until the day
   that edit hides something real; a table of zones fails only on a change that needs a
   boundary decision — a new zone, or a second module at the root of `src/`.
-- `vitest.config.ts` runs four projects — `unit`, `component` (jsdom), `automation`,
-  `manifest` — and coverage is collected once for the whole run, never per project.
-  `manifest` is omitted from the positive `unit`, `component`, `automation` lists in
-  `test`, `test:coverage`, `test:watch` and `test:related`, because it reads
-  `pnpm build`'s output and there is none in ci.yml's `test` job. Which project a file
-  joins, and the value of any threshold, are `placing-tests`'. What belongs here is that
-  `extends: true` is what carries the shared `allowOnly`/restore/unstub settings into a
-  project — a hand-written project object without it drops them silently — and that
-  `WxtVitest()` is what gives every project `fakeBrowser`, the alias and the generated
-  `#i18n` module; removing it breaks every test that imports `src/platform/`.
+- `vitest.config.ts` runs three projects — `unit` (node; a file opts into jsdom with a
+  `@vitest-environment jsdom` docblock), `automation`, `manifest` — and coverage is
+  collected once for the whole run, never per project. `manifest` is omitted from the
+  positive `--project=unit --project=automation` list in `test`, `test:coverage`,
+  `test:watch` and `test:related`, because it reads `pnpm build`'s output and there is
+  none in ci.yml's `test` job. Which project a file joins, and the value of any
+  threshold, are `placing-tests`'. What belongs here is that `extends: true` is what
+  carries the shared `allowOnly`/restore/unstub settings into a project — a hand-written
+  project object without it drops them silently — and that `WxtVitest()` is what gives
+  every project `fakeBrowser`, the `@/` alias and the generated `#i18n` module; removing
+  it breaks any test that resolves one of them.
 - `playwright.config.ts` loads the built extension and never builds, keeping the same
   split as the manifest project. `forbidOnly` is the `e2e/` counterpart of
   `allowOnly: false`; `retries` is non-zero only under `CI`, and raising it is a flaky
@@ -284,7 +288,7 @@ Traps that have cost time here:
   channels makes every spec fail to find the extension.
 - `wxt.config.ts` is a gate as well as a build config. `imports: false` is what keeps
   every edge an explicit import the two boundary checks can see — turning auto-imports
-  on lets an entrypoint reach `browser` or `storage` without naming it.
+  on lets an entrypoint reach `browser` or a `define*` helper without naming it.
   `webExt.keepProfileChanges: false` is what keeps `pnpm dev` off the developer's own
   profile. `manifest.permissions` and every other consent-surface field are not this
   skill's to change: **REQUIRED:** `changing-permissions`, and `tests/manifest.test.ts`

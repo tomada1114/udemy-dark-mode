@@ -16,7 +16,7 @@ and screenshots included.
 
 - Delete `src/locales/ja.json`. Nothing under `src/` lists the locales, so no module
   changes; `tests/locales.test.ts` reads the directory and drops the locale with it.
-- Delete the inventory rows `tests/placeholders.test.ts` holds for that catalog. Its
+- Delete any inventory row `tests/placeholders.test.ts` holds for that catalog. Its
   needles stay in `PLACEHOLDERS`, where a needle that matches nothing contributes no
   row.
 - AGENTS.md's Conventions names `src/locales/ja.json` as the case of a non-English
@@ -25,12 +25,10 @@ and screenshots included.
 
 ## Dropping `en`
 
-`en` is `default_locale` in `wxt.config.ts`, the catalog `#i18n` is typed against, and
-the one `e2e/` reads its expected strings from, because the suite's Chromium runs an
-English UI. Dropping it means choosing a new default, changing `default_locale`, the
-locale test's `DEFAULT_LOCALE`, and every `e2e/` import of `en.json` — and the suite
-then needs its Chromium launched in that language. That is a design decision for a
-human, not a rename step; ask before starting it.
+`en` is `default_locale` in `wxt.config.ts` and the catalog `#i18n` is typed against.
+Dropping it means choosing a new default and changing `default_locale` and the locale
+test's `DEFAULT_LOCALE`. That is a design decision for a human, not a rename step; ask
+before starting it.
 
 ## Adding a locale
 

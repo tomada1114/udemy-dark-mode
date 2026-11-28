@@ -2,12 +2,12 @@
 name: type-testing
 description: >
   Covers compile-time assertions with Vitest's expectTypeOf, written in the same suite
-  as the runtime tests for the surface they check - the Result vocabulary in
-  src/core/result.ts, the message names and reply types ProtocolMap gives sendMessage, a
-  stored value's type, the catalog keys i18n.t accepts. Use when adding or reviewing a
-  @ts-expect-error assertion, a type test for a changed exported signature or a generic
-  that must not widen, an `as const satisfies` list that must stay in step with a union,
-  or a type test that passes though the annotation it checks is wrong.
+  as the runtime tests for the surface they check - an exported signature under src/, a
+  discriminated union's narrowing, the catalog keys i18n.t accepts from #i18n. Use when
+  adding or reviewing a @ts-expect-error assertion, a type test for a changed exported
+  signature or a generic that must not widen, an `as const satisfies` list that must
+  stay in step with a union, or a type test that passes though the annotation it checks
+  is wrong.
 ---
 
 # Type Testing
@@ -22,10 +22,9 @@ module being asserted about (`writing-typescript`).
 
 There is no separate types-only test file. An `expectTypeOf` assertion lives in the same
 suite as the runtime tests for the surface it checks, so a change to that surface breaks
-both halves in one place instead of leaving a type file nobody opened. Today that is
-`tests/result.test.ts`, for the `Result` vocabulary every zone is written against; a
-type assertion about the message protocol belongs in the suite that sends those
-messages, one about a stored value in `tests/storage.test.ts`.
+both halves in one place instead of leaving a type file nobody opened. No suite holds
+one today; the first one about `src/content/dark-theme.ts`'s exports goes in
+`tests/dark-theme.test.ts`.
 
 An `it()` whose whole assertion is type-level is legitimate and needs no runtime
 `expect`. Enforced by: `eslint.config.mjs`'s `vitest/expect-expect`, which lists
@@ -40,20 +39,16 @@ and `e2e/`, which is what puts these assertions under the compiler at all.
 
 Assert what inference is supposed to preserve, not what the annotation already says:
 
-- **A generic that must not widen.** `ok<T>(value: T): Result<T, never>` keeps the
-  value's own type and leaves the error branch open to any `E`. A generic is asserted on
-  a concrete call —
-  `expectTypeOf(ok(DEFAULT_SETTINGS)).toEqualTypeOf<Result<Settings, never>>()` —
+- **A generic that must not widen.** A `wrap<T>(value: T): Box<T>` is meant to keep the
+  value's own type. A generic is asserted on a concrete call —
+  `expectTypeOf(wrap(THEME_ATTRIBUTE)).toEqualTypeOf<Box<"data-udemy-dark-mode">>()` —
   because only a concrete input can prove the generic was not collapsed to its
-  constraint. `useStoredValue<T>` returning `T | undefined` is the same kind of claim.
-- **A discriminated union narrowing on its discriminant.** `Result` narrows on `ok`;
-  assert both branches (see Trap 2 for how to do it without proving nothing).
-- **Which inputs are accepted and which are rejected.** A message name `ProtocolMap`
-  does not declare, a payload of the wrong shape, or a catalog key `src/locales/en.json`
-  lacks must fail to compile — with `@ts-expect-error`, written the way Trap 1
-  describes. The reply type is worth pinning too: what `sendMessage` resolves to is the
-  type the receiving handler promised, and a widened `unknown` there is a protocol that
-  no longer checks anything.
+  constraint.
+- **A discriminated union narrowing on its discriminant.** A result type narrows on
+  `ok`; assert both branches (see Trap 2 for how to do it without proving nothing).
+- **Which inputs are accepted and which are rejected.** An argument of the wrong type,
+  or a catalog key `src/locales/en.json` lacks, must fail to compile — with
+  `@ts-expect-error`, written the way Trap 1 describes.
 - **A literal list that has to stay in step with a union.** Close the list with
   `as const satisfies readonly Member[]`, then compare it to the union with
   `expectTypeOf<(typeof LIST)[number]>().toEqualTypeOf<Member>()`. The two halves pull
@@ -72,18 +67,18 @@ side effect, the test can pass or fail for the wrong reason, and if the assertio
 depends on a code path never reached, nothing was proven at all.
 
 ```ts
-// Wrong: sends the invalid message as part of the test body.
-it("rejects a message the protocol does not declare", async () => {
-  // @ts-expect-error resetCount is not a key of ProtocolMap
-  await sendMessage("resetCount");
+// Wrong: looks the missing key up as part of the test body.
+it("rejects a key the default catalog lacks", () => {
+  // @ts-expect-error content.missing is not a key of en.json
+  i18n.t("content.missing");
 });
 
 // Right: declare the invalid call inside a function, never invoke it. The
 // assertion is that the function fails to compile.
-it("rejects a message the protocol does not declare", () => {
+it("rejects a key the default catalog lacks", () => {
   const rejected = (): unknown =>
-    // @ts-expect-error resetCount is not a key of ProtocolMap
-    sendMessage("resetCount");
+    // @ts-expect-error content.missing is not a key of en.json
+    i18n.t("content.missing");
   expect(rejected).toBeTypeOf("function");
 });
 ```
@@ -91,36 +86,33 @@ it("rejects a message the protocol does not declare", () => {
 ## Trap 2: a union initializer narrows before the assertion runs
 
 TypeScript narrows a `const` on its initializer, so
-`const result: Result<T, E> = { ok: false, error }` infers the failure member rather
-than the union. An assertion against a variable declared that way tests one concrete
-member and proves nothing about the branch that is supposed to widen and narrow.
+`const result: Parsed = { ok: false, error }` infers the failure member rather than the
+union. An assertion against a variable declared that way tests one concrete member and
+proves nothing about the branch that is supposed to widen and narrow.
 
 ```ts
+type Parsed = { ok: true; value: number } | { ok: false; error: RangeError };
+
 // Wrong: `result` is already the failure member, so the union is never tested.
-const result: Result<Settings, RangeError> = {
-  ok: false,
-  error: new RangeError("out of range"),
-};
+const result: Parsed = { ok: false, error: new RangeError("out of range") };
 
 // Right: receive the value as a function parameter, so the annotation on the
 // parameter — not the argument's own type — is what narrowing is checked against.
-function classify(result: Result<Settings, RangeError>): void {
+function classify(result: Parsed): void {
   if (result.ok) {
-    expectTypeOf(result.value).toEqualTypeOf<Settings>();
+    expectTypeOf(result.value).toEqualTypeOf<number>();
   } else {
     expectTypeOf(result.error).toEqualTypeOf<RangeError>();
   }
 }
-classify(ok(DEFAULT_SETTINGS));
+classify({ ok: true, value: 1 });
 ```
 
 The narrowing only bites when the initializer's own type is a single member of the
-declared union — an object literal, or a class instance.
-`const result: Result<string, RangeError> = ok("hello")` keeps the union, because `ok`
-returns `Result<T, never>`, itself a union; that is why the narrowing cases in
-`tests/result.test.ts` are real tests rather than instances of this trap. Do not rely on
-the difference: a parameter is unambiguous, and an initializer's type can change under
-you.
+declared union — an object literal, or a class instance. An initializer whose own type
+is already the union, such as a helper's return value annotated with it, keeps the
+union. Do not rely on the difference: a parameter is unambiguous, and an initializer's
+type can change under you.
 
 ## Trap 3: `@ts-expect-error` can be satisfied by the wrong error
 
@@ -143,10 +135,10 @@ be annotated wider than what the implementation actually returns, which silently
 precision for every caller. Any exported generic with an explicit return annotation
 needs a type test proving the annotation is no wider than the inferred type — compare
 `expectTypeOf(fn(...)).toEqualTypeOf<...>()` against a call whose input is concrete
-enough to pin down the narrowest expected result. `ok`, `err`, `useStoredValue` and
-`useStoredState` are the annotated generics in the tree. **BACKGROUND:**
-`writing-typescript` explains why annotating a generic export is the standard way to
-accidentally widen it.
+enough to pin down the narrowest expected result. Nothing under `src/` exports a generic
+today; the first one with an annotated return type brings its type test with it.
+**BACKGROUND:** `writing-typescript` explains why annotating a generic export is the
+standard way to accidentally widen it.
 
 ## What these assertions do not cover
 
@@ -155,10 +147,10 @@ packed or published, so there is no separate consumer-side resolution to diverge
 it. Two consequences worth planning around:
 
 - A type assertion is erased before anything runs. It says nothing about whether a value
-  at runtime matches the type — which is the whole problem with storage, where a value
-  written by another release or another device is typed only by what this release hopes
-  is there. That is why a stored value is declared `unknown` and parsed, and why its
-  test asserts the parsed value at runtime rather than its type.
+  at runtime matches the type — a page's DOM, a parsed file, or anything another release
+  wrote is typed only by what this code hopes is there. That is why such a value is
+  taken as `unknown` and parsed, and why its test asserts the parsed value at runtime
+  rather than its type.
 - `wxt build` compiles through Vite, which strips types without checking them. An
   entrypoint whose types stopped matching what it is handed fails `pnpm typecheck`, and
   only because `tsconfig.json` includes `src/` and the `.wxt/` types `wxt prepare`

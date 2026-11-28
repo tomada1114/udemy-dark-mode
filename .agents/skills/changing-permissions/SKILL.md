@@ -39,6 +39,10 @@ justification table, and the pull request says so.
 
 ## Where each field comes from
 
+Today the consent surface is no permission of any kind and the one content script's
+`matches` in `src/entrypoints/content.ts`; every other field below is absent. Read
+`EXPECTED_CONSENT` in `tests/manifest.test.ts` for the exact value.
+
 | Manifest field                                      | Written by                                                                                        |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `permissions`                                       | `manifest.permissions` in `wxt.config.ts`; WXT adds `sidePanel` for a `sidepanel` entrypoint      |
