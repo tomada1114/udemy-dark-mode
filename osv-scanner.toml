@@ -1,0 +1,6 @@
+# Temporary OSV ignores. Each entry names one advisory, its reason, and an
+# expiry after which the scan fails again so the ignore is re-reviewed.
+#
+# None today. Add one as an [[IgnoredVulns]] table with `id`, `ignoreUntil` and
+# `reason` only when an advisory has no fixed release that passes the install
+# policy in pnpm-workspace.yaml.

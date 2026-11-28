@@ -1,0 +1,90 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    // WXT bundles through Vite, so module specifiers resolve the way a bundler
+    // resolves them, not the way Node does.
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    // shadcn/ui components are copied into this repository carrying
+    // `@/components/...` imports, so the alias is what lets that generated
+    // code compile unedited. WXT resolves `@` to `src/` at build time on its
+    // own; `vitest.config.ts` gets it from the WxtVitest plugin and
+    // `eslint.config.mjs` matches specifier text, so it carries an `@/` twin
+    // of every zone pattern. `#i18n` is the typed catalog module
+    // `@wxt-dev/i18n` generates into `.wxt/` during `wxt prepare`.
+    // `baseUrl` is deliberately unset — TypeScript 5+ resolves `paths` against
+    // this file's own directory — because setting it would also make every
+    // bare specifier resolvable as a path from the project root.
+    "paths": { "@/*": ["./src/*"], "#i18n": ["./.wxt/i18n/index.ts"] },
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedSideEffectImports": true,
+    "noImplicitReturns": true,
+    "useUnknownInCatchVariables": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "forceConsistentCasingInFileNames": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    // Closes the path where a package in node_modules substitutes its own
+    // standard library for TypeScript's built-in lib files.
+    "libReplacement": false,
+    "noEmit": true,
+
+    // Repository automation (package checks, agent skills) must run
+    // on plain Node before `pnpm install`, so it is authored as `.mjs`.
+    // Checking those files here is what makes "typecheck covers scripts" true.
+    "allowJs": true,
+    "checkJs": true
+  },
+  "include": [
+    "src",
+    "tests",
+    "e2e",
+    "scripts",
+    ".agents/skills",
+    ".claude/skills",
+    "*.ts",
+    "*.mts",
+    "*.mjs",
+    // The ambient types `wxt prepare` generates (gitignored): `import.meta.env`,
+    // the typed `browser.i18n` keys and the `#i18n` module. `prepare` in
+    // package.json regenerates them on every install, so a fresh clone
+    // type-checks without a build first.
+    ".wxt/wxt.d.ts"
+  ],
+  // `.claude/skills/` is a generated, committed mirror of `.agents/skills/`
+  // (`pnpm agents:sync`): every skill lives at `.claude/skills/<name>/...`,
+  // one full subdirectory per skill, with no hand-maintained list anywhere
+  // (scripts/sync-agents.mjs walks `.agents/skills/` dynamically). Type-
+  // checking both copies of a byte-identical mirrored file reports the same
+  // diagnostic twice, at a path nobody may edit, so this glob excludes
+  // anything *nested inside* an immediate subdirectory of `.claude/skills/`
+  // -- for every skill, present or future, without naming one -- while still
+  // type-checking a hypothetical Codex-only file added directly under
+  // `.claude/skills/` itself (outside any subdirectory) -- unlike
+  // eslint.config.mjs's globalIgnores and .prettierignore, which ignore the
+  // whole `.claude/skills/` tree and do not draw that distinction.
+  //
+  // The exact shape matters: `.claude/skills/*/**` (a single `*` segment
+  // followed by `/**`) was tried first and rejected -- empirically, via
+  // `tsc --showConfig`/`ts.parseJsonConfigFileContent`, it also swallows a
+  // bare top-level file directly under `.claude/skills/` (behaving like the
+  // bare `.claude/skills/**`), which would violate the invariant above.
+  // `.claude/skills/*/**/*` requires at least one path segment *after* the
+  // subdirectory name, so it only matches paths nested inside a subdirectory
+  // and never a file sitting directly in `.claude/skills/`.
+  //
+  // A `tests/fixtures/` file is malformed on purpose, so type-checking it
+  // reports the very defect a test asserts on.
+  "exclude": [".claude/skills/*/**/*", "tests/fixtures/**"]
+}
