@@ -34,11 +34,17 @@ body {
   background-color: #1c1d1f !important;
   color: #e6e6ec !important;
 }
+[class*="curriculum-item-view--content--"],
+[class*="text-viewer--container"],
+footer[class*="curriculum-item-footer--"],
 [class*="app--sidebar-column"],
 [class*="sidebar--content"],
 [class*="transcript--transcript-panel"],
 [class*="transcript--autoscroll-wrapper"] {
   background-color: #1c1d1f !important;
+}
+footer[class*="curriculum-item-footer--"] {
+  border-color: #3a3a46 !important;
 }
 [class*="sidebar--close-btn-container"] {
   background-image: linear-gradient(to left, #1c1d1f 75%, transparent) !important;
