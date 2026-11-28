@@ -17,8 +17,7 @@ description: >
 **Does not own:** what a TSDoc comment for a given symbol actually says
 (`writing-typescript`); how a skill is authored and mirrored (`authoring-skills`); what
 goes into a message catalog (`localizing-ui`); what the store listing and the privacy
-policy under `docs/` say (`releasing-to-stores`); the procedure behind the README's
-"Starting a new extension from this template" section (`starting-an-app`).
+policy under `docs/` say (`releasing-to-stores`).
 
 ## Decide on observability, not location
 
@@ -39,8 +38,7 @@ repository stopped being one.
 answer it rather than deferring back:
 
 - `README.md` changes when the first ten minutes with a checkout change — the quick
-  start commands, what the sample extension does, how to load or test it, or where a new
-  extension begins.
+  start commands, what the extension does, or how to load or test it.
 - `CONTRIBUTING.md` changes when setup, the toolchain versions, the dependency cooldown,
   or the pull request process changes.
 - Neither changes for a refactor, a test, a gate or a rule that AGENTS.md owns, or an
@@ -51,9 +49,9 @@ answer it rather than deferring back:
 Each surface has one job; do not blur them, and do not let one grow a second copy of
 another's content.
 
-- `README.md` — the tour: what this template is, how to run it, and where copying it
-  into a new extension starts. It links to `AGENTS.md` and `CONTRIBUTING.md` instead of
-  repeating them, so it must not grow a second command index or a second rule list.
+- `README.md` — the tour: what the extension does, and how to install, run and test it.
+  It links to `AGENTS.md` and `CONTRIBUTING.md` instead of repeating them, so it must
+  not grow a second command index or a second rule list.
 - `AGENTS.md` — the agent-facing guide: the architecture, the zone boundaries, the Quick
   reference command index, the rules, and the Skills routing table. A changed boundary,
   gate rule, or `pnpm` command lands here.
@@ -110,9 +108,10 @@ script reaches more than two files; **REQUIRED:** `writing-repo-scripts` for tha
 `.github/PULL_REQUEST_TEMPLATE.md` already carries the items that fire most often — a
 new UI string, a permission change, a stored key's shape. Work from the template; the
 catalog pair above is the one item this skill repeats, for the test behind it, and
-nothing else should restate them. `localizing-ui` owns the catalog procedure,
-`changing-permissions` and `managing-storage` the other two, and AGENTS.md's Conventions
-owns the English rule and the one exception the catalogs get.
+nothing else should restate them. `localizing-ui` owns the catalog procedure and
+`changing-permissions` the permission change; the extension stores nothing, so a first
+stored key is the owner's decision (AGENTS.md's "The consent surface"). AGENTS.md's
+Conventions owns the English rule and the one exception the catalogs get.
 
 ## What belongs in prose
 

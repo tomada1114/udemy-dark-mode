@@ -51,8 +51,8 @@ yet, so the proposal is not ready to send.
 - Open security advisories and npm provenance.
 - For anything `src/` imports: what it adds to the bundle, measured — the size of
   `.output/chrome-mv3/` after `pnpm build`, before and after — and whether it reaches
-  for remote code or `eval`, which Manifest V3 does not run (AGENTS.md's "Four
-  contexts").
+  for remote code or `eval`, which Manifest V3 does not run (AGENTS.md's "The content
+  script and the manifest").
 - Which of `dependencies`, `devDependencies`, or `optionalDependencies` it belongs in,
   and why. There is no fourth option: this repository publishes nothing, so it declares
   no `peerDependencies` of its own. Every peer range you will meet was declared by
@@ -65,18 +65,13 @@ which is what the weekly `security-audit.yml` job audits with `pnpm audit --prod
 build- or test-only package belongs in `devDependencies`, where an advisory is handled
 by a bot PR instead of paging whoever reads that schedule.
 
-Use `@wxt-dev/browser` and `@wxt-dev/storage` directly; they and `@wxt-dev/i18n` are
-runtime dependencies. `wxt` stays a devDependency, but its injected context and
-entrypoint helpers also ship. Its resolved optional peer under i18n puts WXT and its
-tooling closure in the production graph; verify that path after changing either package
-with `pnpm list --prod --depth Infinity`. A WXT bump is judged as a shipped dependency.
-
-The owner accepts one upstream inventory limitation: storage 1.3.0 embeds dequal/lite
-2.0.3 without declaring it as a runtime dependency (observed in
-`node_modules/@wxt-dev/storage/dist/index.mjs`, 2026-10-26). Auditing the package graph
-cannot separately identify that embedded code. Keep the tested storage implementation
-and review its bundled code on updates; do not describe a green audit as an exhaustive
-inventory of upstream source components. `SECURITY.md` records this limit for users.
+`@wxt-dev/i18n` is the one runtime dependency. `wxt` stays a devDependency, but its
+injected content-script context and entrypoint helpers ship in the bundle. i18n's
+resolved optional `wxt` peer puts WXT and its tooling closure in the production graph,
+so `pnpm audit --prod` covers those helpers; verify that path after changing either
+package with `pnpm list --prod --depth Infinity`. A WXT bump is judged as a shipped
+dependency. The audit reads the resolved package graph, not an exhaustive inventory of
+upstream source components; `SECURITY.md` records this limit for users.
 
 ## Removing one
 
@@ -109,10 +104,10 @@ or lockfile change is never verified by mocking the package manager.
 
 ## Families move together
 
-Some packages are released to be used at matching versions: `react`, `react-dom`,
-`@types/react`, `@types/react-dom`; and `tailwindcss` with `@tailwindcss/vite`. Bump a
-family in one change. A bump that would split one is completed — the rest of the family
-raised to match — or held, never landed half-way.
+Some packages are released to be used at matching versions: `@vitest/coverage-v8`
+declares an exact `vitest` peer, so with `strictPeerDependencies` a split pair fails the
+install. Bump a family in one change. A bump that would split one is completed — the
+rest of the family raised to match — or held, never landed half-way.
 
 ## The release-age cooldown
 

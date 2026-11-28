@@ -74,27 +74,26 @@ protection an edit removes and what its review must explain.
 
 Two suites read build output: `pnpm test:manifest` pins both Chrome and Edge manifests'
 consent surface, and `pnpm test:e2e` loads `.output/chrome-mv3/` into Playwright's
-Chromium and drives the popup, the options page, the service worker and the content
-script on a page the spec serves itself. They run from `check:source`, from ci.yml's
-`Build and end-to-end` job and from `release.yml`, never from `pnpm test` or
-`pnpm check:quick`, and neither builds for itself. Both refuse missing builds and inputs
-under `src/`, `public/` or `wxt.config.ts` newer than the target's manifest. This
-timestamp check cannot detect a deletion or an edit that preserves its timestamp, so
-each suite still follows fresh builds. A green `check:quick` says nothing about anything
-only a loaded extension shows.
+Chromium and drives the content script on a page the spec serves itself. They run from
+`check:source`, from ci.yml's `Build and end-to-end` job and from `release.yml`, never
+from `pnpm test` or `pnpm check:quick`, and neither builds for itself. Both refuse
+missing builds and inputs under `src/`, `public/` or `wxt.config.ts` newer than the
+target's manifest. This timestamp check cannot detect a deletion or an edit that
+preserves its timestamp, so each suite still follows fresh builds. A green `check:quick`
+says nothing about anything only a loaded extension shows.
 
 Beyond those, a change can be wrong while every gate passes:
 
 - **The Edge build is built, never loaded.** `build:edge` catches a compile error on the
   Edge target; nothing runs `.output/edge-mv3/` in a browser.
-- **An update over existing data.** Every spec starts from a fresh profile, so a release
-  that misreads what the previous one stored, or a migration that never runs, passes.
-  `managing-storage` owns the unit tests that stand in for it.
-- **A service-worker restart.** A spec's worker stays alive for the whole test, so state
-  kept in a module variable instead of storage passes here and is lost in a real browser
-  after an idle stop.
+- **The live host page.** Every spec serves its own markup, so a change on Udemy's side
+  — a renamed class prefix, a new component — passes here and shows only on the real
+  site.
+- **An update over an installed version.** Every spec starts from a fresh profile, so a
+  content script that fails to remove what a previous version left in an open tab passes
+  here; `tests/dark-theme.test.ts` stands in for it in-process.
 - **A non-default locale in a browser.** `tests/locales.test.ts` holds the catalogs to
-  the same keys; no spec renders a screen in another locale.
+  the same keys; no spec loads the extension under another locale.
 - **Store review and the permission prompt itself.** The manifest test pins what is
   asked for, not whether a reviewer accepts it or how the warning reads to a user.
 

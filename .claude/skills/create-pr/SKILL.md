@@ -86,14 +86,15 @@ Read it for the things no gate decides. Each feeds a checklist item or the Summa
 | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A new UI string                                                        | It is in every catalog under `src/locales/`, or the item does not hold. **BACKGROUND:** `localizing-ui`.                                                   |
 | A permission, host pattern or content-script match changed             | Stop unless a human signed off on that change in this session; then call it out and update `tests/manifest.test.ts`. **REQUIRED:** `changing-permissions`. |
-| A stored key's shape changed in `src/platform/storage.ts`              | Its `version` is bumped with a migration, or the item does not hold. **REQUIRED:** `managing-storage`.                                                     |
+| A stored key added, or its shape changed                               | Stop unless the owner signed off: the extension stores nothing, so a first key is a new contract. A shape change bumps its `version` with a migration.     |
 | A new entry in `package.json`'s dependencies                           | Stop unless a human already signed off on that package in this session; then state its reason in the body. **BACKGROUND:** `managing-dependencies`.        |
 | A weakened gate (AGENTS.md's list: an `eslint-disable`, …)             | Stop. The PR waits until a human decides; it is not opened with the item unticked.                                                                         |
 | A contract change (AGENTS.md's "What is contract and what is private") | Name it in the Summary, in one line a caller can act on. An `ERR_*` code: **REQUIRED:** `designing-errors` for that line.                                  |
 | A change that owes a document                                          | The document is changed on this branch, or the PR stops. **REQUIRED:** `updating-docs` decides whether one is owed.                                        |
 
 A row that does not apply to the diff holds trivially; say so in the body rather than
-leaving the reader to guess ("No permission change").
+leaving the reader to guess ("No permission change", "Stores nothing"). The template's
+stored-key item holds that way on a branch that adds no storage.
 
 ## 4. Title
 

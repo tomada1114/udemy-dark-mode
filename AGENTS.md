@@ -20,19 +20,18 @@ checked.
 
 ## Overview
 
-A template for a Manifest V3 browser extension for Chrome and Edge, written in ESM-only
-TypeScript and built with [WXT](https://wxt.dev): a service worker, a content script, a
-popup and an options page, the two screens rendered with React and styled with Tailwind
-v4 and shadcn/ui. The sample behavior is deliberately small — the popup counts clicks
-through the service worker, the service worker mirrors the count onto the toolbar badge,
-the options page turns that badge off, and the content script marks
-`https://example.com/*` — so that every extension context, storage area and message path
-has one working, tested example to copy from and nothing else to delete.
+A Manifest V3 browser extension for Chrome and Edge that gives Udemy's lecture page a
+dark theme, written in ESM-only TypeScript and built with [WXT](https://wxt.dev). It is
+one content script: `src/entrypoints/content.ts` registers `src/content/dark-theme.ts`
+on `https://www.udemy.com/course/*/learn/*`, which adds one stylesheet to the page.
+There is no background script, no extension page, no stored state and no message between
+contexts, and the manifest asks for nothing beyond that one match.
 
-It is private on npm: nothing here is packed or consumed as a tarball. What ships is the
-zip `wxt zip` builds, uploaded to the Chrome Web Store and Microsoft Edge Add-ons by
-`release.yml`. `.node-version` and `devEngines.runtime` carry the Node 24 development
-runtime; pnpm 11 is the package manager, used through Corepack.
+It is private on npm: nothing here is packed or consumed as a tarball. It is loaded
+unpacked from `pnpm build`'s output, and no store release is planned; `pnpm zip` and
+`release.yml` still build the store upload if that changes. `.node-version` and
+`devEngines.runtime` carry the Node 24 development runtime; pnpm 11 is the package
+manager, used through Corepack.
 
 ## Product
 
@@ -46,17 +45,6 @@ runtime; pnpm 11 is the package manager, used through Corepack.
 - **Non-goals** — Theming any Udemy page other than the lecture page; theming any other
   site; changing Udemy's layout, content or behavior; a per-site or per-color settings
   UI.
-
-## Before the first screen
-
-The template ships no design direction. `src/assets/globals.css` carries shadcn/ui's
-stock `neutral` tokens only so a copied component renders, and the lock in
-`designing-ui` is blank; both carry a marker that `tests/placeholders.test.ts` lists
-beside the rest of the template's identity. In this template itself that is intended. In
-a project started from it, settling the direction comes before the first screen of its
-own: when asked to build or restyle UI while that marker still stands, say so and
-propose settling it first — `starting-an-app` owns the step. Never choose a palette, a
-typeface or a layout by taste to get a screen done.
 
 ## Quick reference
 
@@ -72,7 +60,7 @@ pnpm build:edge     # the same for Edge into .output/edge-mv3/
 pnpm check:quick    # format check, lint, typecheck, tests — the everyday gate
 pnpm check:source   # the full gate: builds, manifest test, end-to-end, coverage, skill scripts
 pnpm fix            # ESLint autofix, then Prettier
-pnpm test           # unit, component and automation tests
+pnpm test           # unit and automation tests
 pnpm test:coverage  # the same with the coverage floors enforced
 pnpm test:manifest  # pins permissions in both Chrome and Edge build manifests
 pnpm test:e2e       # loads the last `pnpm build` into headless Chromium (Playwright)
@@ -155,110 +143,80 @@ prepares the release (`releasing-to-stores`) and stops before the push.
 Run the narrowest check that can fail, then the gate. Reaching for `pnpm check:source`
 on every edit is slow enough that it stops being run at all.
 
-| What you changed                                          | The narrowest check that can fail                                              |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| A module under `src/core/`                                | `pnpm exec vitest run tests/<module>.test.ts`                                  |
-| A module under `src/platform/`, `background/`, `content/` | `pnpm exec vitest run tests/<module>.test.ts` (runs on `fakeBrowser`)          |
-| A component or hook under `src/components/`               | `pnpm exec vitest run tests/<name>.test.tsx`                                   |
-| An entrypoint under `src/entrypoints/`                    | `pnpm build`, then `pnpm test:e2e`                                             |
-| `wxt.config.ts`, a permission, or a content-script match  | `pnpm build && pnpm build:edge`, then `pnpm test:manifest` and `pnpm test:e2e` |
-| A catalog under `src/locales/`                            | `pnpm exec wxt prepare && pnpm exec vitest run tests/locales.test.ts`          |
-| `src/assets/globals.css` or a screen's styling            | `pnpm build`, then `pnpm test:e2e`                                             |
-| An import that crosses a zone boundary                    | `pnpm exec vitest run tests/boundaries.test.ts`                                |
-| A test                                                    | `pnpm exec vitest run tests/<name>.test.ts`                                    |
-| A spec under `e2e/`                                       | `pnpm build`, then `pnpm exec playwright test e2e/<name>.spec.ts`              |
-| A script under `scripts/`                                 | `pnpm exec vitest run tests/<script>.test.ts`                                  |
-| A skill under `.agents/skills/`                           | `pnpm agents:sync && pnpm agents:check && pnpm test && pnpm test:skills`       |
-| `package.json`, `pnpm-workspace.yaml`                     | `pnpm install`, then `pnpm check:source`                                       |
-| Markdown                                                  | `pnpm fix`                                                                     |
+| What you changed                                         | The narrowest check that can fail                                              |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| A module under `src/content/`                            | `pnpm exec vitest run tests/<module>.test.ts`                                  |
+| An entrypoint under `src/entrypoints/`                   | `pnpm build`, then `pnpm test:e2e`                                             |
+| `wxt.config.ts`, a permission, or a content-script match | `pnpm build && pnpm build:edge`, then `pnpm test:manifest` and `pnpm test:e2e` |
+| A catalog under `src/locales/`                           | `pnpm exec wxt prepare && pnpm exec vitest run tests/locales.test.ts`          |
+| An import that crosses a zone boundary                   | `pnpm exec vitest run tests/boundaries.test.ts`                                |
+| A test                                                   | `pnpm exec vitest run tests/<name>.test.ts`                                    |
+| A spec under `e2e/`                                      | `pnpm build`, then `pnpm exec playwright test e2e/<name>.spec.ts`              |
+| A script under `scripts/`                                | `pnpm exec vitest run tests/<script>.test.ts`                                  |
+| A skill under `.agents/skills/`                          | `pnpm agents:sync && pnpm agents:check && pnpm test && pnpm test:skills`       |
+| `package.json`, `pnpm-workspace.yaml`                    | `pnpm install`, then `pnpm check:source`                                       |
+| Markdown                                                 | `pnpm fix`                                                                     |
 
 ## Architecture
 
 ```
 src/
-├── core/         # framework-free vocabulary: domain types and pure functions
-├── platform/     # the typed browser APIs: the storage schema, the message protocol, i18n
-├── background/   # the service worker's logic, registered by entrypoints/background.ts
 ├── content/      # the content script's logic, registered by entrypoints/content.ts
-├── components/   # React UI: shadcn/ui copies under ui/, this extension's screens and hooks
-├── entrypoints/  # what WXT turns into the manifest: one file or folder per context
-├── locales/      # one catalog per locale, compiled into _locales/ by @wxt-dev/i18n
-└── assets/       # the Tailwind stylesheet the screens import
+├── entrypoints/  # what WXT turns into the manifest: content.ts is the only entrypoint
+└── locales/      # one catalog per locale, compiled into _locales/ by @wxt-dev/i18n
 public/icon/      # the toolbar and store icons, copied into the build as-is
 e2e/              # Playwright specs that load the built extension into Chromium
 scripts/          # repository automation, authored as .mjs, never shipped
 ```
 
-Imports run one way. `entrypoints` is the top and may name every zone below it.
-`background` and `content` each reach `platform`, which reaches `core`; `components`
-reaches `core` beside them. `core` is the bottom: it names no browser API and no React,
-so it runs in a plain unit test. `components` names no browser API either — it renders
-what it is handed, as props and as `StoredValue`s from `src/core/stored-value.ts` — so a
-component test needs jsdom and nothing else. `background` and `content` name no React
-and no component. Auto-imports are off (`imports: false` in `wxt.config.ts`), so every
-one of these edges is a written import a reader and both checks below can see.
+Imports run one way: `entrypoints` is the top and may name `content`; `content` names no
+entrypoint and, because it runs inside someone else's page, no UI library. A zone added
+under `src/` needs its own row of forbidden imports before the suite passes.
+Auto-imports are off (`imports: false` in `wxt.config.ts`), so every one of these edges
+is a written import a reader and both checks below can see.
 
 A module under `src/` is reached either relatively or through the `@/*` → `./src/*`
-alias, which exists because shadcn/ui writes `@/components/...` into every component it
-copies in. `tsconfig.json`'s `paths` and WXT's own config both resolve it, and
-`eslint.config.mjs` matches specifier text and so carries an `@/` twin of every zone
-pattern; `tests/boundaries.test.ts` resolves both spellings, so neither is a way around
-the order above.
+alias, which WXT resolves on its own. `tsconfig.json`'s `paths` states it for the type
+checker, and `eslint.config.mjs` matches specifier text and so carries an `@/` twin of
+every zone pattern; `tests/boundaries.test.ts` resolves both spellings, so neither is a
+way around the order above.
 
-### Four contexts, four sets of rules
+### The content script and the manifest
 
-An extension is four programs that share a package, not one:
+The extension is two things that share a package:
 
-- **The service worker** (`background`) has no DOM and is stopped whenever it idles,
-  then restarted for the next event. Module state does not survive that, and a listener
-  registered after an `await` misses the event that woke the worker. Listeners are
-  registered synchronously in `startBackground()`, and state lives in storage.
-- **The content script** (`content`) runs inside a page the extension does not own. Its
-  DOM, its globals and every message it sends are untrusted input to the rest of the
-  extension; it writes into the page with `textContent` and `createElement` only, and it
-  cleans up when its context is invalidated by an update.
-- **The screens** (the popup and options page under `src/entrypoints/<name>/`) are
-  ordinary extension pages. The popup is destroyed every time it closes. A screen talks
-  to the service worker by message, never by importing its zone.
+- **The content script** (`content`) runs inside a page the extension does not own, from
+  `document_start`. Its DOM and its globals are untrusted input; it writes into the page
+  with `textContent` and `createElement` only, and it removes what it added when its
+  context is invalidated by an update.
 - **The build** — the manifest — is what a user consents to and what store review reads.
+
+A service worker or an extension page would each be another program with rules of its
+own; `building-entrypoints` owns what adding one involves.
 
 `eslint.config.mjs` bans `eval`, `new Function`, `innerHTML`, `insertAdjacentHTML` and
 `dangerouslySetInnerHTML` across `src/`: Manifest V3 forbids code that is not in the
 package, and markup built from strings is how a content script turns a page's text into
 script.
 
-### The three seams
+### The consent surface
 
-Everything a project built from this template is expected to extend sits behind one of
-three seams:
-
-- **The storage schema.** `src/platform/storage.ts` declares every persisted key, its
-  storage area and its `version`, and it is the only module that defines one. A stored
-  value outlives the release that wrote it — an update reads what the previous version
-  left, and `storage.sync` is written by every device the user is signed in on — so what
-  comes back is parsed (`parseSettings`) rather than trusted, and a shape change is a
-  version bump with a migration. `managing-storage` owns both.
-- **The message protocol.** `src/platform/messaging.ts`'s `ProtocolMap` is every message
-  one context sends another, typed on both ends. A handler lives in `src/background/`
-  and treats a message from a content script as input from a page.
-- **The consent surface.** `wxt.config.ts`'s `permissions`, each content script's
-  `matches`, and anything else that widens what the extension can reach become the
-  generated manifest, which `tests/manifest.test.ts` pins literally. Adding a permission
-  or a host pattern disables the extension for every existing user until they accept the
-  new prompt, so that diff is a human's decision; `changing-permissions` owns it.
+`wxt.config.ts`'s `permissions`, each content script's `matches`, and anything else that
+widens what the extension can reach become the generated manifest, which
+`tests/manifest.test.ts` pins literally. Adding a permission or a host pattern disables
+the extension for every existing user until they accept the new prompt, so that diff is
+a human's decision; `changing-permissions` owns it. The extension stores nothing and
+sends no message, so it has no storage schema and no message protocol; introducing
+either creates a new contract, and that is the owner's decision too.
 
 ### What is contract and what is private
 
 Nothing here is imported by another package, so the contract is what outlives a release
 or crosses a process boundary:
 
-- **Contract.** Every key in `src/platform/storage.ts`, with its area and shape —
-  installed users carry it across updates. The manifest's consent surface. The locale
-  keys `src/locales/en.json` defines.
-- **Interface.** The `ProtocolMap` in `src/platform/messaging.ts` joins contexts of the
-  same release — a content script left over from the previous one is invalidated on
-  update and cannot reach the new worker — so it changes freely, but on both ends in one
-  commit, and what a handler receives from a content script is still parsed.
+- **Contract.** The manifest's consent surface. The locale keys `src/locales/en.json`
+  defines. `THEME_ATTRIBUTE` in `src/content/dark-theme.ts`, by which a newer script
+  finds and replaces the stylesheet an older one left in an open tab.
 - **Private.** Everything else under `src/`, including how a zone implements what it
   publishes. A test reaches a module through the zone that owns it, never around it.
 
@@ -280,33 +238,30 @@ work inside a zone is a skill's subject, not this section's.
 Each skill owns one kind of change. Load the one whose subject you are working on; each
 names its own boundary with its neighbours.
 
-| Skill                    | Load it when you are working on                                                                                                            |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `building-entrypoints`   | an entrypoint under `src/entrypoints/`, the service worker or content script logic under `src/background/` or `src/content/`, or a message |
-| `managing-storage`       | a key in `src/platform/storage.ts`, a storage area, a stored value's shape, or a migration                                                 |
-| `changing-permissions`   | a permission, a host permission, a content-script `matches` pattern, or anything else in the manifest a user consents to                   |
-| `releasing-to-stores`    | a version bump, a release tag, `release.yml`, the store listing, the privacy disclosures, or store credentials                             |
-| `localizing-ui`          | a catalog under `src/locales/`, `src/platform/i18n.ts`, or adding a UI string                                                              |
-| `writing-typescript`     | a `.ts` module or a `.tsx` component under `src/`                                                                                          |
-| `designing-errors`       | an error type or an `ERR_*` code, in `src/` or `scripts/`                                                                                  |
-| `tdd`                    | the order of work on a behavior change under `src/` — the failing test first, then the code, then the refactor                             |
-| `writing-tests`          | the body of a test under `tests/` or a spec under `e2e/`                                                                                   |
-| `placing-tests`          | a new test file, a vitest project, the Playwright suite, or a coverage floor                                                               |
-| `type-testing`           | an `expectTypeOf` assertion or a `@ts-expect-error` inside a test                                                                          |
-| `writing-repo-scripts`   | a `.mjs` under `scripts/`                                                                                                                  |
-| `authoring-skills`       | a skill under `.agents/skills/`                                                                                                            |
-| `changing-gates`         | a CI workflow, `lefthook.yml`, or a tool config                                                                                            |
-| `managing-dependencies`  | adding, bumping, or removing a package by hand (an open bot PR is `merging-dependency-prs`)                                                |
-| `merging-dependency-prs` | landing open Dependabot or Renovate pull requests                                                                                          |
-| `updating-docs`          | `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `docs/`, or whether a change owes a doc at all                                                |
-| `triaging-issues`        | filing, labelling, or ranking a GitHub issue                                                                                               |
-| `building-screens`       | the states a popup or options screen renders (loading, failed, empty, a failed action) and its accessible names, keyboard reach and focus  |
-| `designing-ui`           | the design direction, the theme tokens in `src/assets/globals.css`, a shadcn/ui component, or styling any screen                           |
-| `running-the-extension`  | evidence from a loaded extension that no test asserts yet: an end-to-end spec, a service-worker log, asking a human to look                |
-| `shipping-issues`        | ranking open issues and shipping the top one (or all) through PR, CI, and merge                                                            |
-| `create-pr`              | opening a pull request for the current branch, or updating the one already open for it, outside `shipping-issues`                          |
-| `smart-commit`           | grouping changes into commits and recovering when the pre-commit hook refuses one; follow it over a user-level skill of that name          |
-| `starting-an-app`        | turning this template into a new extension: the rename, the sample behavior, the locales, the design direction, the store setup            |
+| Skill                    | Load it when you are working on                                                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `building-entrypoints`   | an entrypoint under `src/entrypoints/`, the content script logic under `src/content/`, or adding another extension context        |
+| `changing-permissions`   | a permission, a host permission, a content-script `matches` pattern, or anything else in the manifest a user consents to          |
+| `releasing-to-stores`    | a version bump, a release tag, `release.yml`, the store listing, the privacy disclosures, or store credentials                    |
+| `localizing-ui`          | a catalog under `src/locales/`, or adding a UI string                                                                             |
+| `writing-typescript`     | a `.ts` module under `src/`                                                                                                       |
+| `designing-errors`       | an error type or an `ERR_*` code, in `src/` or `scripts/`                                                                         |
+| `tdd`                    | the order of work on a behavior change under `src/` — the failing test first, then the code, then the refactor                    |
+| `writing-tests`          | the body of a test under `tests/` or a spec under `e2e/`                                                                          |
+| `placing-tests`          | a new test file, a vitest project, the Playwright suite, or a coverage floor                                                      |
+| `type-testing`           | an `expectTypeOf` assertion or a `@ts-expect-error` inside a test                                                                 |
+| `writing-repo-scripts`   | a `.mjs` under `scripts/`                                                                                                         |
+| `authoring-skills`       | a skill under `.agents/skills/`                                                                                                   |
+| `changing-gates`         | a CI workflow, `lefthook.yml`, or a tool config                                                                                   |
+| `managing-dependencies`  | adding, bumping, or removing a package by hand (an open bot PR is `merging-dependency-prs`)                                       |
+| `merging-dependency-prs` | landing open Dependabot or Renovate pull requests                                                                                 |
+| `updating-docs`          | `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `docs/`, or whether a change owes a doc at all                                       |
+| `triaging-issues`        | filing, labelling, or ranking a GitHub issue                                                                                      |
+| `running-the-extension`  | evidence from a loaded extension that no test asserts yet: an end-to-end spec, the page's console, asking a human to look         |
+| `shipping-issues`        | ranking open issues and shipping the top one (or all) through PR, CI, and merge                                                   |
+| `create-pr`              | opening a pull request for the current branch, or updating the one already open for it, outside `shipping-issues`                 |
+| `smart-commit`           | grouping changes into commits and recovering when the pre-commit hook refuses one; follow it over a user-level skill of that name |
+| `starting-an-app`        | turning this template into a new extension: the rename, the sample behavior, the locales, the store setup                         |
 
 ## Sub-agents
 

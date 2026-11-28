@@ -1,23 +1,22 @@
 ---
 name: localizing-ui
 description: >
-  Covers the message catalogs under src/locales/ in @wxt-dev/i18n's nested format and
-  how they reach the extension through chrome.i18n: adding or renaming a key in every
-  catalog, wxt prepare and the generated #i18n types, $1 and named substitutions, plural
-  forms, __MSG_extName__ in the manifest, the locale following the browser's UI
-  language, the store listing's per-locale name and summary, and adding a locale. Use
-  when editing a catalog, touching src/platform/i18n.ts, calling i18n.t, when a type
-  error names #i18n, or when the console warns "[i18n] Message not found".
+  Covers the message catalogs under src/locales/ in @wxt-dev/i18n's nested format:
+  extName and extDescription, which the manifest reads as __MSG_extName__, adding or
+  renaming a key in every catalog, wxt prepare and the generated #i18n types, a string
+  the content script renders through i18n.t, $1 and named substitutions, plural forms,
+  the locale following the browser's UI language, the store listing's per-locale name
+  and summary, and adding a locale. Use when editing a catalog, when a type error names
+  #i18n, or when the console warns "[i18n] Message not found".
 ---
 
 # Localizing UI
 
 **Owns:** what goes into a message catalog and how a string reaches the code that
-renders it — `src/locales/*.json`, `src/platform/i18n.ts`, the generated `#i18n` module,
-the manifest's `__MSG_*__` strings, and adding a locale. **Does not own:** the
-entrypoint that calls `i18n.t` and hands the string on (`building-entrypoints`); which
-states a screen renders (`building-screens`); how a test is written (`writing-tests`)
-and where it goes (`placing-tests`); the rest of the store listing
+renders it — `src/locales/*.json`, the generated `#i18n` module, the manifest's
+`__MSG_*__` strings, and adding a locale. **Does not own:** the content-script code that
+writes a string into the page (`building-entrypoints`); how a test is written
+(`writing-tests`) and where it goes (`placing-tests`); the rest of the store listing
 (`releasing-to-stores`); dropping a locale when turning the template into a new
 extension (`starting-an-app`).
 
@@ -36,22 +35,21 @@ example belongs in a fenced block in a body, never in a trigger string.
 If the spell-checker ever fires on a catalog, fix the text; adding an exclusion to
 `typos.toml` is weakening a gate.
 
-## How a string reaches the screen
+## How a string reaches the page
 
-- **The catalog** is `src/locales/<locale>.json`, nested JSON: a first-level object
-  groups the keys one context reads (`popup`, `options`, `content`), and the two
-  top-level keys `extName` and `extDescription` are the manifest's.
+- **The catalog** is `src/locales/<locale>.json`, nested JSON. Today it holds only the
+  two top-level keys `extName` and `extDescription`, which are the manifest's. A string
+  a context renders goes under a first-level object named for that context (`content`).
 - **`wxt prepare`** — run by `pnpm install`'s `postinstall`, and again by `pnpm dev` and
   `pnpm build` — reads the default locale's catalog and writes
   `.wxt/i18n/structure.d.ts`, which types `i18n.t` against its keys. A key added to
   `en.json` is unknown to `tsc` until it runs again: `pnpm exec wxt prepare`.
 - **The build** compiles each catalog into `_locales/<locale>/messages.json`, flattening
-  a dotted path to underscores (`popup.heading` becomes `popup_heading`).
-- **At runtime** `i18n.t("popup.heading")` is `browser.i18n.getMessage` underneath:
-  synchronous, no loading state, no bundle per screen. `src/platform/i18n.ts` re-exports
-  it so every zone reaches the catalogs through one module. A component never calls it —
-  it names no browser API — so the entrypoint reads the string and passes it as a prop
-  (observed in `node_modules/@wxt-dev/i18n` 0.2.8, 2026-10-23).
+  a dotted path to underscores (`content.label` becomes `content_label`).
+- **At runtime** `i18n.t("content.label")`, with `i18n` imported from `#i18n`, is
+  `browser.i18n.getMessage` underneath: synchronous, no loading state, no bundle to
+  fetch (observed in `node_modules/@wxt-dev/i18n` 0.2.8, 2026-10-23). Nothing under
+  `src/` imports it yet; the manifest reads the two keys it has without it.
 
 ## Adding a string
 
@@ -59,7 +57,8 @@ If the spell-checker ever fires on a catalog, fix the text; adding an exclusion 
 2. Add the same key to every other catalog, translated. Nothing in the type system sees
    a catalog other than the default; Chrome answers a key that catalog lacks with the
    default locale's text, so an omission ships English to a Japanese reader.
-3. `pnpm exec wxt prepare`, then call `i18n.t("namespace.key")` from the entrypoint.
+3. `pnpm exec wxt prepare`, then call `i18n.t("namespace.key")` from the code that
+   renders it, and write the result into the page with `textContent`.
 
 Then `pnpm exec wxt prepare && pnpm exec vitest run tests/locales.test.ts`, and
 `pnpm typecheck`. `tests/locales.test.ts` holds every catalog to exactly the default
@@ -67,7 +66,7 @@ locale's keys, each a non-empty string; `tsc` holds every `i18n.t` call to a key
 default locale defines.
 
 Key names are camelCase letters and digits. Never put an underscore in one: the build's
-flattening means `popup.heading` and a top-level `popup_heading` become the same message
+flattening means `content.label` and a top-level `content_label` become the same message
 name, and one silently replaces the other.
 
 **A string that renders empty, or the console line
@@ -117,11 +116,10 @@ for a human, not an edit here.
 
 `__MSG_name__` resolves only in `manifest.json` and in the extension's CSS files
 (<https://developer.chrome.com/docs/extensions/reference/api/i18n>, checked 2026-10-23).
-`wxt.config.ts` uses it for the manifest's `name`, `description` and the action's
-`default_title`, through the top-level keys `extName` and `extDescription`; a nested key
-would be spelled with underscores there, so keep these two at the top. It does **not**
-resolve in HTML: each screen's `<title>` is empty in `index.html` and set from
-`main.tsx` with `document.title = i18n.t("extName")`.
+`wxt.config.ts` uses it for the manifest's `name` and `description`, through the
+top-level keys `extName` and `extDescription`; a nested key would be spelled with
+underscores there, so keep these two at the top. Anywhere else — an extension page's
+HTML, a string a script renders — reads through `i18n.t`.
 
 Renaming `extName` or `extDescription` is a manifest change: edit `wxt.config.ts` in the
 same commit, then `pnpm build && pnpm build:edge && pnpm test:manifest`.
@@ -156,9 +154,9 @@ entered per locale in the dashboard: **BACKGROUND:** `releasing-to-stores`.
 pnpm exec wxt prepare                          # regenerate #i18n after any key change
 pnpm exec vitest run tests/locales.test.ts     # catalogs against the default locale, store limits
 pnpm typecheck                                 # every i18n.t call against the default locale
-pnpm build && pnpm test:e2e                    # only if a screen or the manifest changed
+pnpm build && pnpm test:e2e                    # only if the content script or manifest changed
 ```
 
-The end-to-end suite runs Chromium with an English UI, so it checks the default catalog
-only. Nothing checks that a string reads correctly in another locale; that needs a human
-with the browser set to it — **REQUIRED:** `running-the-extension` for the hand-off.
+The end-to-end suite runs Chromium with an English UI and asserts no string. Nothing
+checks that a string reads correctly in any locale; that needs a human with the browser
+set to it — **REQUIRED:** `running-the-extension` for the hand-off.

@@ -30,10 +30,9 @@ the file for the current values rather than trusting a number copied here.
   reason in the comment — that several independent edges reach the bad version, so an
   edge list would be incomplete the moment a new transitive dependency reopens it. The
   `semver` override is the worked example: a provenance-less release that `trustPolicy`
-  refuses, reached through a lint plugin's transitive tree, overridden package-wide for
-  the reason its comment gives and with the condition for dropping it written beside it.
-  A new override follows that shape — the failure it answers, why the replacement is
-  compatible, and when it goes.
+  refuses, overridden package-wide for the reason its comment gives and with the
+  condition for dropping it written beside it. A new override follows that shape — the
+  failure it answers, why the replacement is compatible, and when it goes.
 - `minimumReleaseAgeStrict` and `minimumReleaseAgeIgnoreMissingTime` close two specific
   bypasses of the release-age cooldown in the main skill: an already-lockfiled version
   skipping the check, and registry metadata with no publish time being treated as old

@@ -77,12 +77,11 @@ covers.
 
 A platform area such as logging, authentication or a remote API gets a project skill
 once this repository has made its own decisions there. On a surface someone else
-documents (WXT, the Chrome extension APIs, React, Tailwind, shadcn/ui, Vitest,
-Playwright, pnpm, GitHub Actions), a skill holds only this repository's decisions, their
-reasons, the mechanics that are ours (paths, scripts, error codes), and the traps met
-here. It holds nothing a vendor already documents: general platform knowledge stays with
-official documentation and the vendor's own skills, which the project skill links
-instead of restating.
+documents (WXT, the Chrome extension APIs, Vitest, Playwright, pnpm, GitHub Actions), a
+skill holds only this repository's decisions, their reasons, the mechanics that are ours
+(paths, scripts, error codes), and the traps met here. It holds nothing a vendor already
+documents: general platform knowledge stays with official documentation and the vendor's
+own skills, which the project skill links instead of restating.
 
 **External claims.** A version, availability, default, limit, or policy claim about an
 external tool carries `(<URL>, checked YYYY-MM-DD)`, and the author opened that page on

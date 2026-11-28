@@ -1,13 +1,13 @@
 ---
 name: tdd
 description: >
-  Use when changing behavior under src/ - adding a function, a service-worker listener,
-  a message handler or a component state, or fixing a bug - to settle the order of work:
-  which zone the code goes in, the failing test before the implementation, proving with
-  pnpm exec vitest run that it fails for the right reason, the smallest change that
-  turns it green, refactoring with the gates on, the regression test a bug fix starts
-  from, and landing test and code in one commit. Also when a test written after the code
-  only restates what the code does.
+  Use when changing behavior under src/ - adding a function, changing what the content
+  script writes into a page, or fixing a bug - to settle the order of work: which zone
+  the code goes in, the failing test before the implementation, proving with pnpm exec
+  vitest run that it fails for the right reason, the smallest change that turns it
+  green, refactoring with the gates on, the regression test a bug fix starts from, and
+  landing test and code in one commit. Also when a test written after the code only
+  restates what the code does.
 ---
 
 # Test-Driven Development
@@ -17,9 +17,8 @@ failing test before it, the proof that the test fails, the smallest change that 
 the refactor, and the commit. **Does not own:** how a test case is written
 (`writing-tests`); which file and suite it joins and which coverage floor governs it
 (`placing-tests`); compile-time assertions (`type-testing`); what an entrypoint holds
-and what moves out of it (`building-entrypoints`); what `src/core/` may not read
-(`writing-typescript`); the map from a changed path to its check (AGENTS.md's
-"Validating a change").
+and what moves out of it (`building-entrypoints`); the map from a changed path to its
+check (AGENTS.md's "Validating a change").
 
 A test written after the code asserts whatever the code happens to do. It passes on its
 first run, so nothing ever showed that it can fail, and every gate is green over a test
@@ -35,23 +34,16 @@ Decide this before the test: the zone decides which interface the test drives. T
 and the direction imports run in are AGENTS.md's "Architecture"; this is only what each
 means for the order of work.
 
-- **A decision** — a rule, a calculation, a state transition — goes in `src/core/`. It
-  is framework-free, tested by calling it, and counted against the `src/` coverage
-  floor. **REQUIRED:** `writing-typescript`'s "Core logic" for what core is handed
-  rather than reads.
-- **A listener or message handler** under `src/background/` stays thin: read storage,
-  call core, write the result back. A branch that decides something moves down into
-  core, where its test needs no browser at all.
 - **Content-script logic** under `src/content/` takes the `document` it writes into as
-  an argument, so a jsdom test can hand it one.
-- **A component** renders what it is handed. Logic that chooses what to show is a value
-  core computes and the component receives as a prop.
+  an argument, so a jsdom test can hand it one, and is counted against the `src/content`
+  coverage floor. A decision with no DOM in it — a rule, a calculation — is a plain
+  function there, tested by calling it.
 - **An entrypoint** under `src/entrypoints/` is wiring with no logic to test-drive —
   **REQUIRED:** `building-entrypoints` for what it holds and what moves out of it.
 
-The test follows the zone: call the core function, start the service-worker module on
-`fakeBrowser` and send it the message, run the content-script function against a jsdom
-`document`, render the component with its props.
+The test follows the zone: call the function, or run it against a jsdom `document` in a
+`.test.ts` that opens with a `@vitest-environment jsdom` docblock. What only a loaded
+extension shows is the end-to-end suite's.
 
 ## Red: the test first
 
@@ -68,8 +60,8 @@ The test follows the zone: call the core function, start the service-worker modu
 
 ## Prove it fails, for the right reason
 
-Run the one file — `pnpm exec vitest run tests/<name>.test.ts`, or `.test.tsx` for a
-component — and read the failure. Red alone is not the proof; the reason is.
+Run the one file — `pnpm exec vitest run tests/<name>.test.ts` — and read the failure.
+Red alone is not the proof; the reason is.
 
 | The run reports                                                          | Counts as red                                                  |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------- |
@@ -97,7 +89,7 @@ has proven nothing.
 
 ## Refactor with the gates on
 
-With the tests green, restructure — rename, extract into core, remove duplication —
+With the tests green, restructure — rename, extract a function, remove duplication —
 without changing behavior, re-running the file after each step. A refactor that needs a
 test edited has changed behavior; that is a new red, not a refactor.
 
@@ -105,26 +97,24 @@ Then widen the check from the one file to the narrowest one for what changed. Th
 for an exact path is in AGENTS.md's "Validating a change", which wins wherever this
 summary disagrees with it:
 
-| What changed                                                               | Run                                                     |
-| -------------------------------------------------------------------------- | ------------------------------------------------------- |
-| A module with an in-process test — core, platform, a context, a component  | `pnpm exec vitest run tests/<name>.test.ts` (or `.tsx`) |
-| An import that crosses a zone boundary                                     | `pnpm exec vitest run tests/boundaries.test.ts`         |
-| Anything only a loaded extension shows — an entrypoint, the wiring, styles | `pnpm build`, then `pnpm test:e2e`                      |
-| Any of the above, before the commit                                        | `pnpm check:quick`                                      |
-| A new file under a coverage floor, or before the pull request              | `pnpm test:coverage`, then `pnpm check:source`          |
+| What changed                                                               | Run                                             |
+| -------------------------------------------------------------------------- | ----------------------------------------------- |
+| A module with an in-process test, such as one under `src/content/`         | `pnpm exec vitest run tests/<name>.test.ts`     |
+| An import that crosses a zone boundary                                     | `pnpm exec vitest run tests/boundaries.test.ts` |
+| Anything only a loaded extension shows — an entrypoint, `matches`, the CSS | `pnpm build`, then `pnpm test:e2e`              |
+| Any of the above, before the commit                                        | `pnpm check:quick`                              |
+| A new file under a coverage floor, or before the pull request              | `pnpm test:coverage`, then `pnpm check:source`  |
 
 ## Fixing a bug
 
 The regression test comes before the fix, and it reproduces the bug through the
 interface the caller hit — not through a helper the bug happened to pass through.
 
-1. Write the test the way the caller met the bug: a message sent to the started service
-   worker for a wrong answer or a wrong stored value, the component rendered under jsdom
-   for wrong output, the core function called directly for a wrong value, a value
-   written straight into `fakeBrowser`'s storage for a bad read-back. Name it after the
-   behavior, not the report.
-2. Prove it fails with the bug's own symptom — the wrong badge, the wrong text, the
-   wrong value — not with any error at all.
+1. Write the test the way the caller met the bug: the content-script function run
+   against a jsdom `document` shaped like the page that broke it, or the function called
+   directly for a wrong value. Name it after the behavior, not the report.
+2. Prove it fails with the bug's own symptom — a stylesheet left twice, a node not
+   removed, the wrong value — not with any error at all.
 3. What only a loaded extension shows reproduces through `pnpm build && pnpm test:e2e`.
    A new spec is a claim that no in-process test could assert the same thing —
    **REQUIRED:** `placing-tests` before adding one.

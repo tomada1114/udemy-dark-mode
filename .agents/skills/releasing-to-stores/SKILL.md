@@ -22,6 +22,9 @@ consent surface (`changing-permissions`); editing `release.yml` or any workflow
 (`localizing-ui`); bumping `wxt` or `publish-browser-extension`
 (`managing-dependencies`).
 
+The extension is loaded unpacked from `pnpm build` and no store release is planned. The
+procedure below is what a first submission follows if the owner decides otherwise.
+
 ## Who does what
 
 AGENTS.md's "Security and human approval" makes the release a human's step. The agent
@@ -46,8 +49,8 @@ runs `wxt submit init`, and never pushes a tag.
    version `1.2.0` with the full string in `version_name` (observed in
    `node_modules/wxt/dist/core/utils/manifest.mjs`, 2026-10-23), so the manifest suite
    fails and two releases would share one store version.
-2. Add the release's entry to `CHANGELOG.md` if the project has one; the template ships
-   none, and `release.yml` generates the GitHub release notes itself.
+2. Add the release's entry to `CHANGELOG.md` if the project has one; this repository
+   keeps none, and `release.yml` generates the GitHub release notes itself.
 3. Re-read `docs/store-listing.md` against the build: the justification table matches
    the manifest's consent surface, and the summary still reads well within 132
    characters. A consent change in this release went through `changing-permissions`
@@ -109,8 +112,9 @@ credentials against the item; for Edge it returns before any request and checks 
 ## Listing, privacy and assets
 
 - `docs/store-listing.md` is the listing's source text and asset checklist, and
-  `docs/privacy-policy.md` the template policy. Both are templates to rewrite for the
-  real product; the policy must be hosted at a public URL before the first submission.
+  `docs/privacy-policy.md` the policy. Both describe the extension as it is; keep them
+  true as it changes. The policy's date and contact are filled in, and the policy hosted
+  at a public URL, before the first submission.
 - Write the summary in `extDescription` in `src/locales/*.json`, the manifest
   `description`. Edge documents that its short description is that field, read-only in
   Partner Center
@@ -149,7 +153,3 @@ credentials against the item; for Edge it returns before any request and checks 
   checked 2026-10-23). After one, `package.json` must move above the number the rollback
   used. No Edge equivalent was found when this was written; there, ship a higher
   version.
-- **Stored data across a rollback.** Rolled-back code reads what the newer release
-  wrote, and a storage `version` it does not know logs `Version downgrade detected`.
-  **BACKGROUND:** `managing-storage`, which is why a shape change keeps the previous
-  release able to read the new shape.

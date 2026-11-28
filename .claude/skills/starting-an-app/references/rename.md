@@ -8,8 +8,8 @@ is the complete list of `<file>: <placeholder>` sites where one still stands. Th
 is the checklist, and it is machine-checked, so this skill does not restate its rows —
 holding them in two places is how one of them goes stale.
 
-Work through the identity sites first; leave the product and design-direction rows for
-the steps that follow the rename:
+Work through the identity sites first; leave the product row for the step that follows
+the rename:
 
 ```bash
 pnpm exec vitest run tests/placeholders.test.ts
@@ -17,10 +17,10 @@ pnpm exec vitest run tests/placeholders.test.ts
 
 The inventory is pinned with an exact comparison, so a failure prints the sites that
 remain against the sites the list expects. Replace one site, delete its row from
-`EXPECTED_INVENTORY`, run again. The rename is finished when only the product and
-design-direction rows remain and the suite is green. The whole starting procedure is
-finished when the inventory is empty: no template identity or undecided product/design
-marker survives anywhere in the tree.
+`EXPECTED_INVENTORY`, run again. The rename is finished when only the product row and
+any marker the sample behavior carries remain and the suite is green. The whole starting
+procedure is finished when the inventory is empty, as it is here: no template identity
+or undecided marker survives anywhere in the tree.
 
 The suite's second block, over the CI badge and the security-advisory links, checks
 those URLs by their _shape_ — the path segments and the workflow filename — and leaves
@@ -44,21 +44,16 @@ What goes into each kind of site:
 - **The copyright holder** in `LICENSE`, and the same name wherever the README repeats
   it. Every fork inherits `LICENSE` verbatim, which is why the template ships a blank.
 - **The extension's display name** — `extName` in every catalog under `src/locales/`.
-  The manifest's `name`, the toolbar tooltip and both screens' titles read it, and so
-  does the store listing (`localizing-ui` › The store listing). Write it in each
-  catalog's language.
+  The manifest's `name` reads it, and so does the store listing (`localizing-ui` › The
+  store listing). Write it in each catalog's language.
 - **The one-line description** — `extDescription` in every catalog, the manifest's
   `description`, which the extensions page and the store listing show. Both strings are
   held to the store's length limits by `tests/locales.test.ts`.
-- **The content script's own marker** — the label it writes into a host page and the
-  attribute that identifies it there both name the template. Rename them with the sample
-  behavior they belong to, or delete them with it. `e2e/content.spec.ts` spells the
-  attribute out as a selector, so it changes in the same edit.
-
-The screens' other copy — the popup's and options page's headings and labels — is
-deliberately left out of the inventory: it is sample copy for sample behavior you are
-expected to replace, so pinning it would pin strings that may not survive your first
-day. Review it by hand once the screens are yours.
+- **The content script's own marker** — the attribute that identifies what it writes
+  into a host page names the extension (`THEME_ATTRIBUTE` here). AGENTS.md lists it as
+  contract: each version finds the stylesheet an earlier one left by that attribute, so
+  a rename after a release must also clear the old name. `e2e/content.spec.ts` spells
+  the attribute out as a selector, so it changes in the same edit.
 
 Emptying `EXPECTED_INVENTORY` is the intended edit and is not weakening a gate. Widening
 the test's skip lists, or dropping an entry from `PLACEHOLDERS`, to make a row disappear
@@ -73,9 +68,10 @@ rename unchanged and is most of what starting from this template buys:
 - **The gate set** — `package.json`'s `check:quick` / `check:source` and the scripts
   they call, `lefthook.yml`, and `.github/workflows/`. A red run early in a new project
   is an argument for fixing the code, never for deleting the check that found it.
-- **The test layers** — the `fakeBrowser` unit tests, the jsdom component tests, the
-  Playwright suite under `e2e/` and `tests/manifest.test.ts`. The sample's tests are
-  rewritten along with the sample; the layers and their fixtures stay.
+- **The test layers** — the unit tests on `fakeBrowser`, with jsdom opted into by a
+  `@vitest-environment jsdom` docblock, the Playwright suite under `e2e/` and
+  `tests/manifest.test.ts`. The sample's tests are rewritten along with the sample; the
+  layers and their fixtures stay.
 - **The release path** — `release.yml` and the `store-submission` environment it waits
   on. It submits nothing until the owner configures it.
 - **The guard engine** — `scripts/lib/guard/` and `scripts/check-staged.mjs`, the one
