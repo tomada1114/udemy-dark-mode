@@ -89,10 +89,10 @@ message, or inline where the host has no sub-agents.
 
 ## `/code-review` cannot be launched
 
-The host won't let this session run the slash command, or the host is Codex CLI → the
-read-only, fresh-context review in [agent-review.md](agent-review.md): `architect` where
-the host has named sub-agents, otherwise inline, triaged the same way. Never re-read
-your own diff and call that an independent review.
+The host won't let this session run the slash command → the read-only, fresh-context
+review in [agent-review.md](agent-review.md): `architect` where the host has named
+sub-agents, otherwise inline, triaged the same way. Never re-read your own diff and call
+that an independent review.
 
 ## A review with no second context
 

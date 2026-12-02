@@ -50,12 +50,12 @@ cloud, is billed per use, and a model cannot launch it itself.
 parallel mode reviews without it and spawns one `executor` per branch from
 [agent-review-fix.md](agent-review-fix.md).
 
-**The fallback** — a host that cannot launch `/code-review`, and Codex CLI — is the
-read-only, fresh-context diff review in [agent-review.md](agent-review.md): handed to
-`architect` where the host has named sub-agents, its reads staying in that agent's
-context, otherwise followed inline. An inline review of a diff this session wrote itself
-is a self-review: it still runs, and the final report calls it that rather than
-presenting it as independent.
+**The fallback** — a host that cannot launch `/code-review` — is the read-only,
+fresh-context diff review in [agent-review.md](agent-review.md): handed to `architect`
+where the host has named sub-agents, its reads staying in that agent's context,
+otherwise followed inline. An inline review of a diff this session wrote itself is a
+self-review: it still runs, and the final report calls it that rather than presenting it
+as independent.
 
 ### Never `low`: a diff it cannot see
 

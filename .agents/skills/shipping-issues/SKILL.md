@@ -117,8 +117,8 @@ One pass per branch, before any PR. **On Claude Code the default is
 [its triggers](references/cost-discipline.md#code-review-effort), never `low`, `xhigh`,
 `max` or `ultra`. `--fix` is serial-only; in parallel mode one `executor` per branch
 applies the accepted `F1`… ([agent-review-fix.md](references/agent-review-fix.md)).
-Fallback (cannot launch, or Codex CLI): [agent-review.md](references/agent-review.md).
-Then triage, fix, push ([details](references/implement-and-review.md#review)).
+Fallback (cannot launch): [agent-review.md](references/agent-review.md). Then triage,
+fix, push ([details](references/implement-and-review.md#review)).
 
 ### 5. Open the PR
 

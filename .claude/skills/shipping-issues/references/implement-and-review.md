@@ -48,9 +48,8 @@ Where the host has named sub-agents, hand it to **`executor`** by default and to
 A change small enough that the handoff costs more than the work is implemented here
 rather than handed off
 ([the floor](cost-discipline.md#the-floor-too-small-to-delegate)). With no tiers — a
-host without named sub-agents, or a Codex CLI checkout whose `.codex/` layer is not
-loaded because the project is untrusted — follow the brief inline, one issue at a time,
-and run the batch **serial**: plan with `--max-parallel 1` and create no worktrees. Each
+host without named sub-agents — follow the brief inline, one issue at a time, and run
+the batch **serial**: plan with `--max-parallel 1` and create no worktrees. Each
 worktree costs a dependency install and a baseline, and with one writer working through
 them in turn it buys no concurrency.
 
@@ -98,9 +97,9 @@ branch without it, number the findings `F1`, `F2`, … yourself, and hand each b
 accepted ones to one `executor` from [agent-review-fix.md](agent-review-fix.md).
 
 **The fallback is a read-only, fresh-context diff review** — when `/code-review` cannot
-be launched, and under Codex CLI: fill [agent-review.md](agent-review.md) and hand it to
-**`architect`** where the host has named sub-agents, or follow it inline — as a separate
-pass that reads the diff as a change against the issue
+be launched: fill [agent-review.md](agent-review.md) and hand it to **`architect`**
+where the host has named sub-agents, or follow it inline — as a separate pass that reads
+the diff as a change against the issue
 ([a review with no second context](recovery.md#a-review-with-no-second-context)). It
 returns findings numbered `F1`, `F2`, … and out-of-scope items `O1`, `O2`, …;
 `INTENT-MATCH: no` is read before the findings.
