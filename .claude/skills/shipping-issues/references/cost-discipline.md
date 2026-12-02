@@ -50,12 +50,12 @@ cloud, is billed per use, and a model cannot launch it itself.
 parallel mode reviews without it and spawns one `executor` per branch from
 [agent-review-fix.md](agent-review-fix.md).
 
-**The fallback** — a host that cannot launch `/code-review`, and Codex CLI — is the
-read-only, fresh-context diff review in [agent-review.md](agent-review.md): handed to
-`architect` where the host has named sub-agents, its reads staying in that agent's
-context, otherwise followed inline. An inline review of a diff this session wrote itself
-is a self-review: it still runs, and the final report calls it that rather than
-presenting it as independent.
+**The fallback** — a host that cannot launch `/code-review` — is the read-only,
+fresh-context diff review in [agent-review.md](agent-review.md): handed to `architect`
+where the host has named sub-agents, its reads staying in that agent's context,
+otherwise followed inline. An inline review of a diff this session wrote itself is a
+self-review: it still runs, and the final report calls it that rather than presenting it
+as independent.
 
 ### Never `low`: a diff it cannot see
 
@@ -140,16 +140,18 @@ pins its own effort, which a per-spawn `model` cannot carry.
 | CI repair (step 6)         | `executor` for attempts 1–2; `architect` from attempt 3                                                         |
 | Design decision (step 8b)  | `architect`                                                                                                     |
 
-Implementation, priority research and review fixes are fully specified work with a clear
-pass/fail — the `executor` shape — with one standing exception below. CI repair
-escalates once the same failure survives two attempts in a row: persistent failure is a
-sign the spec (or the fix) needs more judgment, not more mechanical retries. Review and
-bug finding is `architect` work with genuinely unresolved spec. Design decisions are
-`architect` for the same reason and more so — deciding an approach nobody has decided is
-the least mechanical work this skill delegates, and a bad decision recorded on an issue
-outlives the run that made it. It is also the only brief here that writes to GitHub (one
-comment, one label) and the only one that writes no code at all. `worker` takes nothing
-in this skill: every brief here needs repository tools.
+Implementation and review fixes are fully specified work with a clear pass/fail — the
+`executor` shape — with one standing exception below. Priority research also runs on
+`executor`: ranking follows the written rubric over a backlog-wide digest, and a wide
+read runs on `executor`. CI repair escalates once the same failure survives two attempts
+in a row: persistent failure is a sign the spec (or the fix) needs more judgment, not
+more mechanical retries. Review and bug finding is `architect` work with genuinely
+unresolved spec. Design decisions are `architect` for the same reason and more so —
+deciding an approach nobody has decided is the least mechanical work this skill
+delegates, and a bad decision recorded on an issue outlives the run that made it. It is
+also the only brief here that writes to GitHub (one comment, one label) and the only one
+that writes no code at all. `worker` takes nothing in this skill: every brief here needs
+repository tools.
 
 ### The foundation exception: `architect` for what the backlog builds on
 

@@ -95,7 +95,7 @@ describe("the .claude/skills ignore entry in eslint.config.mjs", () => {
   // back ignored whether or not the ignore list mentions it — see the last case
   // in this block, which pins that behavior so the trap stays visible.
   it.each([
-    ["a file directly under the source directory", ".agents/skills/codex-only.mjs"],
+    ["a file directly under the source directory", ".agents/skills/probe-only.mjs"],
     ["a file in a source skill directory", `${source}/scripts/survey-prs.mjs`],
     ["a nested file in a source skill", `${source}/lib/nested/helper.mjs`],
   ])("lints %s", async (_label, relative) => {
@@ -140,7 +140,7 @@ describe("the .claude/skills entry in .prettierignore", () => {
   // Prettier's `ignored` reflects the ignore file alone — whether it knows a
   // parser for the extension is a separate field — so any path discriminates.
   it.each([
-    ["a file directly under the source directory", ".agents/skills/codex-only.mjs"],
+    ["a file directly under the source directory", ".agents/skills/probe-only.mjs"],
     ["a Markdown file in a source skill", `${source}/SKILL.md`],
     ["a nested reference in a source skill", `${source}/references/failure-modes.md`],
   ])("formats %s", async (_label, relative) => {
@@ -311,7 +311,7 @@ describe("the .claude/skills bridge in tsconfig.json", () => {
     // immediate subdirectory of .claude/skills" -- not a hand-maintained list
     // of skill names. It must generalize to a skill that does not exist yet
     // (proved below via a synthetic directory) while still leaving a
-    // hypothetical Codex-only file added directly under .claude/skills/
+    // hypothetical stray file added directly under .claude/skills/
     // (outside any subdirectory) covered by include and unmatched by exclude.
     const config: unknown = configFile.config;
     const include =
@@ -401,11 +401,11 @@ describe("the .claude/skills bridge in tsconfig.json", () => {
     it("still includes a file placed directly under .claude/skills, outside any subdirectory", () => {
       const workspace = makeSkillsWorkspace();
       const skillsRoot = path.join(workspace, ".claude/skills");
-      writeFileSync(path.join(skillsRoot, "codex-only.mjs"), "// probe\n");
+      writeFileSync(path.join(skillsRoot, "probe-only.mjs"), "// probe\n");
 
       const found = readWorkspaceMjsFiles(workspace);
 
-      expect(found.has(".claude/skills/codex-only.mjs")).toBe(true);
+      expect(found.has(".claude/skills/probe-only.mjs")).toBe(true);
     });
   });
 });

@@ -116,9 +116,9 @@ Prompt body: [agent-implementation.md](agent-implementation.md).
 ## Review (step 4)
 
 On Claude Code the review is `/code-review <medium|high> <branch> --fix`, which needs no
-brief. This brief is the **fallback** — `/code-review` cannot be launched, or Codex CLI:
-one independent, **read-only** pass against the branch, in a context that did not write
-it — **`architect`** where tiers exist, otherwise followed inline. See
+brief. This brief is the **fallback** — `/code-review` cannot be launched: one
+independent, **read-only** pass against the branch, in a context that did not write it —
+**`architect`** where tiers exist, otherwise followed inline. See
 [implement-and-review.md#review](implement-and-review.md#review).
 
 Prompt body: [agent-review.md](agent-review.md).
