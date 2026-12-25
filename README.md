@@ -50,7 +50,8 @@ extension's card in `chrome://extensions`, and reload the Udemy tab.
 
 The content script (`src/entrypoints/content.ts`) adds a `<style>` element at
 `document_start`, so the page never flashes white. The stylesheet lives in
-[`src/content/dark-theme.ts`](src/content/dark-theme.ts):
+[`src/content/dark-theme.ts`](src/content/dark-theme.ts), with the rules for quizzes and
+practice tests in [`src/content/quiz-theme.ts`](src/content/quiz-theme.ts):
 
 - It overrides Udemy's `--applied-*` color tokens with `!important`, because Udemy loads
   more stylesheets after the extension's and those redefine the tokens.

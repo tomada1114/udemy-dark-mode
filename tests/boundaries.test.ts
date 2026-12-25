@@ -160,7 +160,7 @@ describe("the import scanner the zone assertions run on", () => {
       "src/entrypoints/content.ts",
       ["wxt/utils/define-content-script", "../content/dark-theme"],
     ],
-    ["src/content/dark-theme.ts", []],
+    ["src/content/dark-theme.ts", ["./quiz-theme"]],
   ])("reads %s as %p", (file, expected) => {
     const module = sourceModules.find((candidate) => candidate.file === file);
     expect(module?.specifiers).toStrictEqual(expected);

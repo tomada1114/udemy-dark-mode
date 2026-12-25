@@ -44,7 +44,9 @@ Microsoft Edge でも同じ手順です。`pnpm build:edge` を実行し、`edge
 
 コンテンツスクリプト（`src/entrypoints/content.ts`）が `document_start` で `<style>`
 を足すので、白い画面が一瞬出ることはありません。スタイルシートは
-[`src/content/dark-theme.ts`](src/content/dark-theme.ts) にあります。
+[`src/content/dark-theme.ts`](src/content/dark-theme.ts)
+に、小テストと演習テスト用のルールは
+[`src/content/quiz-theme.ts`](src/content/quiz-theme.ts) にあります。
 
 - Udemy の色トークン `--applied-*` を `!important`
   で上書きします。Udemy は拡張より後からスタイルシートを読み込み、トークンを定義し直すためです。

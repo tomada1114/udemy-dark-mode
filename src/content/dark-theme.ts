@@ -1,3 +1,5 @@
+import { QUIZ_THEME_CSS } from "./quiz-theme";
+
 /** The attribute that identifies this extension's stylesheet in a host page. */
 export const THEME_ATTRIBUTE = "data-udemy-dark-mode";
 
@@ -107,7 +109,7 @@ a.white-link,
   background-color: #26272c !important;
   color: #e6e6ec !important;
 }
-`;
+${QUIZ_THEME_CSS}`;
 
 /**
  * Add the dark theme's stylesheet to the page and return the function that
